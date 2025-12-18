@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 6 — План урока (JS-2.0: return)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb;
+      --bg-card:#ffffff;
+      --bg-card-soft:#f8fafc;
+      --accent:#2563eb;
+      --accent-2:#38bdf8;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --text-main:#0f172a;
+      --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-pill:999px;
+    }
+
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main);
+      line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0;
+      display:flex; justify-content:center;
+    }
+
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px;
+      box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px;
+      position:relative; overflow:hidden;
+    }
+    .page::before{
+      content:""; position:absolute; inset:-25%;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.07), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.09), transparent 60%);
+      pointer-events:none; z-index:-2;
+    }
+    .page::after{
+      content:""; position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light; opacity:.22;
+      pointer-events:none; z-index:-1;
+    }
+
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:16px; color:#020617; }
+    .small{ font-size:12px; color:var(--text-main); }
+
+    .sub-title{
+      font-size:12px; text-transform:uppercase; letter-spacing:.16em;
+      color:var(--accent); font-weight:700; margin-bottom:8px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .sub-title::before{
+      content:""; width:18px; height:2px; border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      display:inline-block;
+    }
+
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px;
+      padding:18px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft);
+      background:rgba(248,250,252,.95);
+      font-size:11px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .grid-2{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:18px;
+      padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+
+    .section-title{
+      margin:18px 0 10px;
+      padding:10px 12px;
+      border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:linear-gradient(145deg,#f8fafc,#fff);
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+    }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px;
+      padding:12px;
+      overflow:auto;
+      white-space:pre;
+      margin-top:10px;
+    }
+
+    .note{
+      border-radius:18px;
+      border:1px solid rgba(34,197,94,.35);
+      background:rgba(240,253,244,.75);
+      padding:12px;
+      font-size:12px;
+      color:var(--text-main);
+      margin-top:10px;
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+
+    .step{
+      display:grid;
+      grid-template-columns: 56px 1fr;
+      gap:12px;
+      padding:10px;
+      border:1px dashed rgba(148,163,184,.65);
+      border-radius:12px;
+      background:rgba(255,255,255,.85);
+      margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px;
+      border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(239,246,255,.85);
+      font-weight:800;
+    }
+    .step .c p{ margin-top:6px; color:var(--text-muted); font-size:12px; }
+
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8);
+      border-radius:16px;
+      background:rgba(248,250,252,.85);
+      padding:12px;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color:var(--text-muted);
+      font-size:12px;
+    }
+
+    .pill{
+      display:inline-block;
+      padding:2px 10px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      font-size:11px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .list li{ margin:6px 0; }
+    .hr{ height:1px; background:linear-gradient(90deg, transparent, rgba(148,163,184,.75), transparent); margin:10px 0; }
+
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+
+    @media (max-width: 900px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+    @media print{
+      body{ background:#fff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::before,.page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="cover">
+    <h1>Урок 6 — JS-2.0: Return</h1>
+    <h2>Сюжет: “функция-умение” теперь может вернуть результат (как предмет/очки)</h2>
+
+    <div class="tag-row">
+      <span class="tag">return</span>
+      <span class="tag">результат функции</span>
+      <span class="tag">переменная</span>
+      <span class="tag">мини-калькулятор</span>
+      <span class="tag">без массивов</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card small">
+        <div class="sub-title">Результат занятия</div>
+        <ul class="list" style="margin-left:18px;">
+          <li>Ребёнок объясняет разницу: <b>функция делает</b> и <b>функция возвращает</b>.</li>
+          <li>Пишет функцию <span class="pill">sum(a,b)</span> и получает число.</li>
+          <li>Умеет сохранять результат в переменную: <span class="pill">let x = sum(2,3)</span>.</li>
+          <li>Понимает правило: <b>после return код ниже не выполняется</b>.</li>
+          <li>Собирает мини-проект: “калькулятор” из 4 функций.</li>
+        </ul>
+        <div class="note small">
+          Методическая цель: ребёнок перестаёт “просто печатать в консоль” и начинает “получать значение для следующего шага”.
+        </div>
+      </div>
+
+      <div class="card gray small">
+        <div class="sub-title">Что подготовить педагогу</div>
+        <ul class="list" style="margin-left:18px;">
+          <li>Среда с консолью + понятный запуск кода.</li>
+          <li>Памятка: <b>console.log</b> — это “показать”, <b>return</b> — это “вернуть”.</li>
+          <li>Заготовка задач: сложение/вычитание/умножение/деление.</li>
+          <li>Заранее проговорить, что деление на 0 — отдельный случай (в уроке — мягко).</li>
+        </ul>
+        <div class="note warn small">Важно: не перегружаем формальностями. Сегодня один смысл: “вернуть результат”.</div>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn primary" type="button" onclick="toggleAllDetails(true)">Открыть все блоки</button>
+      <button class="btn" type="button" onclick="toggleAllDetails(false)">Свернуть все блоки</button>
+    </div>
+
+    <div class="small" style="color:var(--text-muted); margin-top:8px;">
+      Печать A4. План педагога: речевые формулировки, демо-код, типовые ошибки, развилки по уровню.
+    </div>
+  </div>
+
+  <div class="section-title">Структура урока по минутам</div>
+  <div class="card small">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:14%;">Время</th>
+          <th style="width:24%;">Блок</th>
+          <th style="width:62%;">Что делаем и что говорит педагог</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>0–6</b></td>
+          <td><b>Разогрев</b></td>
+          <td>
+            Повторить урок 5: функция = умение, вызов = кнопка.<br>
+            <b>Педагог:</b> “В прошлый раз умение просто показывало текст. Сегодня умение может <b>отдать результат</b>.”
+          </td>
+        </tr>
+        <tr>
+          <td><b>6–16</b></td>
+          <td><b>Console.log vs return</b></td>
+          <td>
+            Показать две версии: “покажи” и “верни”.<br>
+            Вопрос: “Если я хочу использовать число дальше — что лучше?”
+          </td>
+        </tr>
+        <tr>
+          <td><b>16–28</b></td>
+          <td><b>return шаг за шагом</b></td>
+          <td>
+            Делаем функцию sum(a,b). Сохраняем результат в переменную. Печатаем переменную в консоль.
+          </td>
+        </tr>
+        <tr>
+          <td><b>28–38</b></td>
+          <td><b>Код после return</b></td>
+          <td>
+            Демо: строка console.log после return не сработает. Обсудить “return завершает функцию”.
+          </td>
+        </tr>
+        <tr>
+          <td><b>38–52</b></td>
+          <td><b>Практика</b></td>
+          <td>
+            4 функции: add, sub, mul, div. Вызывать и сохранять результаты.<br>
+            Сильным: divSafe(a,b) с проверкой b===0.
+          </td>
+        </tr>
+        <tr>
+          <td><b>52–58</b></td>
+          <td><b>Мини-проект</b></td>
+          <td>
+            “Калькулятор-герой”: посчитать “урон”, “щит”, “лечение” через возвращаемые числа.
+          </td>
+        </tr>
+        <tr>
+          <td><b>58–60</b></td>
+          <td><b>Выход</b></td>
+          <td>
+            Каждый показывает 1 функцию с return и 1 строку, где результат сохраняется в переменную.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Ключевые понятия (коротко)</div>
+  <div class="grid-3">
+    <div class="card small">
+      <div class="sub-title">return</div>
+      Возвращает значение из функции и завершает её выполнение.
+      <div class="note small">Детская формула: “return = отдать результат наружу”.</div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Результат функции</div>
+      То, что функция возвращает. Его можно сохранить в переменную и использовать дальше.
+      <div class="note warn small">Если нет return — результат обычно <span class="pill">undefined</span>.</div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Переменная-буфер</div>
+      Мы делаем “карман”: <span class="pill">let res = sum(2,3)</span>.
+      <div class="note small">Потом можем печатать res или считать дальше.</div>
+    </div>
+  </div>
+
+  <div class="section-title">Речь педагога: ввод (можно читать дословно)</div>
+  <div class="card small">
+    <div class="step">
+      <div class="n">A</div>
+      <div class="c">
+        <b>Педагог:</b> “Функции — это умения. Но умение иногда не только делает действие, оно ещё отдаёт результат.”
+        <p>“Например, умение ‘собрать монеты’ отдаёт число монет. Нам нужно это число, чтобы сравнить, купить предмет, открыть дверь.”</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">B</div>
+      <div class="c">
+        <b>Педагог:</b> “console.log — это показать. return — это вернуть.”
+        <p>“Сегодня мы научимся получать результат из функции и использовать его дальше.”</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">C</div>
+      <div class="c">
+        <b>Педагог:</b> “Давайте сделаем умение ‘сложить два числа’. Оно вернёт ответ.”
+        <p>“А потом мы соберём мини-калькулятор из 4 умений.”</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Демо: “показать” и “вернуть”</div>
+  <div class="grid-2">
+    <div class="card small">
+      <div class="sub-title">Вариант 1: просто показать</div>
+      <div class="code">function sumShow(a, b){
+  console.log(a + b);
+}
+
+sumShow(2, 3);</div>
+      <div class="note warn small">Проблема: мы не можем легко “использовать 5 дальше” — это просто текст в консоли.</div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Вариант 2: вернуть результат</div>
+      <div class="code">function sum(a, b){
+  return a + b;
+}
+
+let result = sum(2, 3);
+console.log(result);</div>
+      <div class="note small">Ключ: “результат появился в переменной result”. Теперь можно считать дальше.</div>
+    </div>
+  </div>
+
+  <div class="section-title">return по шагам (подробно)</div>
+  <div class="card small">
+    <details open>
+      <summary><b>Шаг 1.</b> Функция должна вернуть значение</summary>
+      <div class="hr"></div>
+      <div class="code">function double(x){
+  return x * 2;
+}</div>
+      <div class="note small">Внутри return — то, что функция отдаёт наружу.</div>
+    </details>
+
+    <details>
+      <summary><b>Шаг 2.</b> Результат можно сохранить</summary>
+      <div class="hr"></div>
+      <div class="code">let a = double(4);
+console.log(a);</div>
+      <div class="note warn small">Скобки обязательны: double(4) — это вызов. double — просто имя.</div>
+    </details>
+
+    <details>
+      <summary><b>Шаг 3.</b> Результат можно использовать в другой функции</summary>
+      <div class="hr"></div>
+      <div class="code">function plusOne(x){
+  return x + 1;
+}
+
+let b = plusOne(double(4)); // сначала double, потом plusOne
+console.log(b);</div>
+      <div class="note small">Это как “цепочка умений” в игре.</div>
+    </details>
+  </div>
+
+  <div class="section-title">Код после return не выполняется</div>
+  <div class="card small">
+    <div class="sub-title">Демо</div>
+    <div class="code">function test(){
+  console.log("1) до return");
+  return 123;
+  console.log("2) после return"); // не выполнится
+}
+
+console.log(test());</div>
+    <div class="note danger small">Вывод: return завершает функцию. Всё, что ниже, не выполняется.</div>
+  </div>
+
+  <div class="section-title">Мини-проект: калькулятор из 4 функций</div>
+  <div class="card small">
+    <div class="sub-title">База (для демонстрации педагога)</div>
+    <div class="code">function add(a, b){
+  return a + b;
+}
+function sub(a, b){
+  return a - b;
+}
+function mul(a, b){
+  return a * b;
+}
+function div(a, b){
+  return a / b;
+}
+
+let x = add(10, 5);   // 15
+let y = mul(x, 2);    // 30
+console.log("Ответ:", y);</div>
+    <div class="note warn small">Слабым достаточно 2 функций (add и sub). Норме — 4. Сильным — divSafe.</div>
+  </div>
+
+  <div class="section-title">Типовые ошибки и фразы педагога</div>
+  <div class="grid-3">
+    <div class="card small">
+      <div class="sub-title">Ошибка: забыли return</div>
+      Функция считает, но ничего не отдаёт.<br>
+      <b>Фраза:</b> “Ты сделал внутри, но не отдал наружу. Нужен return.”
+    </div>
+    <div class="card small">
+      <div class="sub-title">Ошибка: печатают вместо возврата</div>
+      Пишут console.log, а нужно вернуть число.<br>
+      <b>Фраза:</b> “console.log — показать, return — вернуть результат для кода.”
+    </div>
+    <div class="card small">
+      <div class="sub-title">Ошибка: код после return</div>
+      Пишут важный код ниже return.<br>
+      <b>Фраза:</b> “После return функция закончилась. Перенеси код выше.”
+    </div>
+  </div>
+
+  <div class="section-title">Дифференциация</div>
+  <div class="grid-3">
+    <div class="card small">
+      <div class="sub-title">Упростить</div>
+      <ul class="list" style="margin-left:18px;">
+        <li>Функция double(x) с return.</li>
+        <li>Один вызов и console.log результата.</li>
+        <li>Никаких цепочек.</li>
+      </ul>
+      <div class="note small">Цель: “я возвращаю результат и вижу его”.</div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Норма</div>
+      <ul class="list" style="margin-left:18px;">
+        <li>sum(a,b) + 2–3 примера.</li>
+        <li>4 функции калькулятора.</li>
+        <li>Сценарий 6–8 вычислений.</li>
+      </ul>
+      <div class="note warn small">Цель: “я храню результат в переменной”.</div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Усложнить</div>
+      <ul class="list" style="margin-left:18px;">
+        <li>divSafe(a,b): если b===0, вернуть 0 или текст.</li>
+        <li>Сделать две цепочки вычислений.</li>
+        <li>Добавить округление (по желанию).</li>
+      </ul>
+      <div class="note danger small">Цель: “я учитываю исключение и возвращаю понятный ответ”.</div>
+    </div>
+  </div>
+
+  <div class="section-title">Фиксация (контроль понимания)</div>
+  <div class="grid-2">
+    <div class="card small">
+      <div class="sub-title">Вопросы на выход</div>
+      <ol class="list" style="margin-left:18px;">
+        <li>Что делает return?</li>
+        <li>Чем отличается console.log от return?</li>
+        <li>Можно ли писать код после return?</li>
+        <li>Как сохранить результат функции?</li>
+      </ol>
+    </div>
+    <div class="card gray small">
+      <div class="sub-title">Критерии успеха</div>
+      <ul class="list" style="margin-left:18px;">
+        <li>Есть функция с return.</li>
+        <li>Результат сохранён в переменную хотя бы 1 раз.</li>
+        <li>Есть мини-калькулятор (2–4 функции).</li>
+        <li>Ошибок “код после return” нет.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    function toggleAllDetails(open){
+      document.querySelectorAll('details').forEach(d => d.open = open);
+</body>
+</html>

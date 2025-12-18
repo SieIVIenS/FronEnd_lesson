@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 4 — План урока (JS-1.4: циклы for/while)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb;
+      --bg-card:#ffffff;
+      --bg-card-soft:#f8fafc;
+      --accent:#2563eb;
+      --accent-2:#38bdf8;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --text-main:#0f172a;
+      --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-lg:18px;
+      --radius-md:12px;
+      --radius-sm:10px;
+      --radius-pill:999px;
+    }
+
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main);
+      line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0;
+      display:flex;
+      justify-content:center;
+    }
+
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px;
+      box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .page::before{
+      content:"";
+      position:absolute;
+      inset:-25%;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.07), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.09), transparent 60%);
+      pointer-events:none;
+      z-index:-2;
+    }
+    .page::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light;
+      opacity:.22;
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:16px; color:#020617; }
+    .small{ font-size:12px; color:var(--text-main); }
+
+    .sub-title{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      color:var(--accent);
+      font-weight:700;
+      margin-bottom:8px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .sub-title::before{
+      content:"";
+      width:18px;
+      height:2px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      display:inline-block;
+    }
+
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px;
+      padding:18px 18px 16px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+      position:relative;
+      overflow:hidden;
+    }
+    .cover h1{ margin-bottom:6px; }
+    .cover h2{ margin-bottom:10px; }
+
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft);
+      background:rgba(248,250,252,.95);
+      font-size:11px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .grid-2{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; }
+
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:var(--radius-lg);
+      padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+
+    .section-title{
+      margin:18px 0 10px;
+      padding:10px 12px;
+      border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:
+        radial-gradient(circle at 10% 30%, rgba(37,99,235,.10), transparent 55%),
+        linear-gradient(145deg, rgba(248,250,252,.92), rgba(255,255,255,.95));
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#0b1220;
+      box-shadow:0 8px 18px rgba(15,23,42,.08);
+    }
+
+    .hr{ height:1px; background:linear-gradient(90deg, transparent, rgba(148,163,184,.75), transparent); margin:10px 0; }
+
+    .note{
+      border-radius:var(--radius-lg);
+      border:1px solid rgba(34,197,94,.35);
+      background:rgba(240,253,244,.75);
+      padding:12px;
+      font-size:12px;
+      color:var(--text-main);
+      margin-top:10px;
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:var(--radius-md); }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); color:#0b1220; text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+
+    .chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+    .chip{
+      font-size:10px;
+      padding:2px 8px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.9);
+      background:rgba(248,250,252,.95);
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .step{
+      display:grid;
+      grid-template-columns: 56px 1fr;
+      gap:12px;
+      padding:10px;
+      border:1px dashed rgba(148,163,184,.65);
+      border-radius:var(--radius-md);
+      background:rgba(255,255,255,.85);
+      margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px;
+      border-radius:16px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(239,246,255,.85);
+      font-weight:800;
+      letter-spacing:.06em;
+    }
+    .step .c p{ margin-top:6px; color:var(--text-muted); font-size:12px; }
+
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px;
+      padding:12px;
+      overflow:auto;
+      white-space:pre;
+    }
+
+    .print-hint{ font-size:11px; color:var(--text-muted); margin-top:8px; }
+    .two-col{ columns: 2; column-gap: 18px; }
+    .checklist li{ margin:6px 0; }
+
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8);
+      border-radius:16px;
+      background:rgba(248,250,252,.85);
+      padding:12px;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color:var(--text-muted);
+      font-size:12px;
+    }
+
+    @media (max-width: 900px){
+      .grid-2, .grid-3{ grid-template-columns:1fr; }
+      .two-col{ columns: 1; }
+    }
+    @media print{
+      body{ background:#ffffff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::before, .page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <div class="cover">
+      <h1>Урок 4 — JS-1.4: Циклы for и while</h1>
+      <h2>Игровой сюжет: “авто-фарм монет” и “уровни прокачки” (повторяем действия правильно)</h2>
+
+      <div class="tag-row">
+        <span class="tag">for</span>
+        <span class="tag">while</span>
+        <span class="tag">счётчик i</span>
+        <span class="tag">повторение</span>
+        <span class="tag">ошибки новичков</span>
+        <span class="tag">план 60 минут</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card small">
+          <div class="sub-title">Результат занятия</div>
+          <ul class="checklist" style="margin-left:18px;">
+            <li>Ребёнок объясняет 1 фразой: что такое цикл (“повтори N раз / пока условие true”).</li>
+            <li>Пишет цикл <b>for</b> от 1 до N и делает вывод в консоль.</li>
+            <li>Понимает, что <b>i</b> — это счётчик, который меняется на каждом шаге.</li>
+            <li>Пишет простой <b>while</b>, где значение внутри цикла изменяется (чтобы не зависнуть).</li>
+            <li>Собирает мини-скрипт “фарм монет” с ограничением (цель/лимит).</li>
+          </ul>
+        </div>
+
+        <div class="card gray small">
+          <div class="sub-title">Что подготовить педагогу</div>
+          <ul style="margin-left:18px;">
+            <li>Окно консоли / среда, где дети видят вывод (любая песочница/браузер/Node).</li>
+            <li>Напоминание предыдущего: переменная, число, +=, условия if/else (2–3 минуты).</li>
+            <li>3 готовых примера (коротких!), чтобы быстро показать успех.</li>
+            <li>Правило безопасности: <b>while</b> всегда должен менять значение, иначе бесконечность.</li>
+          </ul>
+          <div class="note warn small">Важно: на этом уроке мы берём циклы “снаружи”, без массивов и без сложных задач.</div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn primary" type="button" onclick="toggleAllDetails(true)">Открыть все блоки</button>
+        <button class="btn" type="button" onclick="toggleAllDetails(false)">Свернуть все блоки</button>
+      </div>
+
+      <div class="print-hint">Печать A4. Это план педагога: “читай и веди”, включая речевые формулировки и подсказки по ошибкам.</div>
+    </div>
+
+    <div class="section-title">Структура урока по минутам</div>
+    <div class="card small">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:14%;">Время</th>
+            <th style="width:24%;">Блок</th>
+            <th style="width:62%;">Что делаем и что говорит педагог</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>0–6</b></td>
+            <td><b>Вход + цель</b></td>
+            <td>
+              <b>Педагог:</b> “Сегодня мы научимся просить компьютер повторять действия вместо нас. Это как авто-фарм в игре.”<br>
+              Быстрый мостик: “Мы умеем менять числа (score += 1). А как сделать это 10 раз без копипаста?”
+            </td>
+          </tr>
+          <tr>
+            <td><b>6–15</b></td>
+            <td><b>Идея цикла</b></td>
+            <td>
+              Простой образ: “Повтори N раз” и “Повторяй пока правда”.<br>
+              Мини-демо в консоли: вывести 1..5 (без объяснения формулы).
+            </td>
+          </tr>
+          <tr>
+            <td><b>15–28</b></td>
+            <td><b>for — главный цикл</b></td>
+            <td>
+              Разбираем <b>по смыслу</b>: старт, проверка, шаг.<br>
+              Дети повторяют за педагогом. Цель — получить правильную серию чисел.
+            </td>
+          </tr>
+          <tr>
+            <td><b>28–38</b></td>
+            <td><b>Практика for</b></td>
+            <td>
+              Игровые задачи: “уровни прокачки”, “серия ударов”, “отсчёт”.<br>
+              Педагог ходит и ловит 3 типовые ошибки (см. ниже).
+            </td>
+          </tr>
+          <tr>
+            <td><b>38–48</b></td>
+            <td><b>while — “пока правда”</b></td>
+            <td>
+              Педагог показывает, почему while опасен без изменения переменной.<br>
+              Дети делают “фарм монет до 10” (coins увеличивается).
+            </td>
+          </tr>
+          <tr>
+            <td><b>48–56</b></td>
+            <td><b>Мини-проект</b></td>
+            <td>
+              “Авто-фарм”: есть цель (goalCoins). Считаем шаги и выводим отчёт.<br>
+              Мини-усложнение: добавить бонус каждые 3 шага (if внутри цикла).
+            </td>
+          </tr>
+          <tr>
+            <td><b>56–60</b></td>
+            <td><b>Фиксация</b></td>
+            <td>
+              Каждый отвечает: “Цикл — это …” и показывает 1 работающий цикл.<br>
+              Педагог даёт 1 фразу-подкрепление: “Ты научил компьютер повторять за тебя.”
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title">Ключевые понятия урока</div>
+    <div class="grid-3">
+      <div class="card small">
+        <div class="sub-title">Цикл</div>
+        Это способ повторить код много раз по правилу.
+        <div class="note small">Детская формула: “повтори” + “сколько / пока”.</div>
+      </div>
+      <div class="card small">
+        <div class="sub-title">for</div>
+        Цикл со счётчиком: мы заранее знаем, как будем считать (1, 2, 3...).
+        <div class="note warn small">Счётчик часто называют i. Это нормально.</div>
+      </div>
+      <div class="card small">
+        <div class="sub-title">while</div>
+        Цикл “пока правда”: повторяем, пока условие true.
+        <div class="note danger small">Всегда меняй значение внутри while, иначе зависание.</div>
+      </div>
+    </div>
+
+    <div class="section-title">Речь педагога: ввод (дословно можно читать)</div>
+    <div class="card small">
+      <div class="step">
+        <div class="n">A</div>
+        <div class="c">
+          <b>Педагог:</b> “В играх мы часто делаем повтор: ударить 10 раз, собрать 20 монет, пройти 5 уровней.”
+          <p>“Если писать код 10 раз вручную — это как копировать одно и то же сообщение. Мы найдём способ сказать компьютеру: делай сам.”</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">B</div>
+        <div class="c">
+          <b>Педагог:</b> “Цикл — это повторение. Есть два главных типа:”
+          <p>“for — когда мы считаем шаги: 1,2,3…; while — когда мы повторяем ‘пока условие верно’.”</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">C</div>
+        <div class="c">
+          <b>Педагог:</b> “Сейчас я покажу 5 строк, и вы увидите, как компьютер сам выведет 1..5.”
+          <p>После демо обязательно спросить: “Сколько раз он вывел?”</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">for: объяснение “по смыслу”, без перегруза</div>
+    <div class="card small">
+      <details open>
+        <summary><b>Шаг 1.</b> Дети должны понять три части for</summary>
+        <div class="hr"></div>
+        <b>Педагог:</b> “У цикла for есть три маленькие команды в скобках.”<br>
+        <ul style="margin-left:18px; margin-top:8px;">
+          <li><b>Начало</b>: с какого числа начинаем.</li>
+          <li><b>Проверка</b>: пока не дошли до конца — продолжаем.</li>
+          <li><b>Шаг</b>: как меняем счётчик (обычно +1).</li>
+        </ul>
+        <div class="note small">Если ребёнок путается — не объясняем “операторы”. Говорим: “старт, стоп, шаг”.</div>
+      </details>
+
+      <details>
+        <summary><b>Шаг 2.</b> Демо-код “уровни прокачки”</summary>
+        <div class="hr"></div>
+        <div class="code">for (let i = 1; i &lt;= 5; i++) {
+  console.log("Уровень:", i);
+}</div>
+        <div class="note warn small">Типовая ошибка: ставят i&lt;5 и не получают 5. Используй это как микро-обучение.</div>
+      </details>
+
+      <details>
+        <summary><b>Шаг 3.</b> Практика: ребёнок меняет границу и видит разницу</summary>
+        <div class="hr"></div>
+        <b>Педагог:</b> “Сделай от 1 до 10. Теперь от 1 до 3. Теперь от 5 до 8.”<br>
+        <div class="note small">Супер-цель: ребёнок должен научиться менять только числа, не ломая скобки.</div>
+      </details>
+    </div>
+
+    <div class="section-title">3 типовые ошибки и как говорить</div>
+    <div class="grid-3">
+      <div class="card small">
+        <div class="sub-title">Ошибка 1: забыли let</div>
+        <b>Симптом:</b> “i is not defined” или цикл не запускается.<br>
+        <b>Педагог:</b> “Мы создаём счётчик i прямо в for: <span class="code">let i = 1</span>.”
+      </div>
+      <div class="card small">
+        <div class="sub-title">Ошибка 2: перепутали ;</div>
+        <b>Симптом:</b> красная ошибка синтаксиса.<br>
+        <b>Педагог:</b> “Внутри скобок у for три части и между ними стоят две точки с запятой: ; ;”
+      </div>
+      <div class="card small">
+        <div class="sub-title">Ошибка 3: бесконечность</div>
+        <b>Симптом:</b> зависание, очень много строк.<br>
+        <b>Педагог:</b> “Значение должно меняться. Если шаг i++ не работает — цикл не остановится.”
+      </div>
+    </div>
+
+    <div class="section-title">Игровые микрозадачи для for (быстро дать успех)</div>
+    <div class="grid-2">
+      <div class="card small">
+        <div class="sub-title">Серия ударов</div>
+        <div class="code">for (let hit = 1; hit &lt;= 5; hit++) {
+  console.log("Удар №", hit);
+}</div>
+        <div class="note small">Фраза педагога: “Компьютер нажал кнопку за нас 5 раз.”</div>
+      </div>
+      <div class="card small">
+        <div class="sub-title">Отсчёт перед стартом</div>
+        <div class="code">for (let t = 3; t &gt;= 1; t--) {
+  console.log(t);
+}
+console.log("СТАРТ!");</div>
+        <div class="note warn small">Здесь появляется t--. Объясни как “минус один” (без терминов).</div>
+      </div>
+    </div>
+
+    <div class="section-title">while: ввод и безопасная рамка</div>
+    <div class="card small">
+      <details open>
+        <summary><b>Главная фраза</b> (обязательно сказать)</summary>
+        <div class="hr"></div>
+        <b>Педагог:</b> “while — это цикл ‘пока правда’. Он повторяет, пока условие true.”<br>
+        <div class="note danger small">Правило безопасности: внутри while мы всегда меняем переменную, которая влияет на условие.</div>
+      </details>
+
+      <details>
+        <summary><b>Демо:</b> фарм монет до цели</summary>
+        <div class="hr"></div>
+        <div class="code">let coins = 0;
+
+while (coins &lt; 10) {
+  coins++;
+  console.log("Монеты:", coins);
+}</div>
+        <div class="note small">Смысл: “пока монет меньше 10 — добавляй 1”.</div>
+      </details>
+
+      <details>
+        <summary><b>Сигнал педагога</b>: что делать, если ребёнок “сломал” while</summary>
+        <div class="hr"></div>
+        <b>Педагог:</b> “Если консоль побежала бесконечно — мы останавливаем и ищем: что должно было изменяться?”<br>
+        <ul style="margin-left:18px; margin-top:8px;">
+          <li>Есть ли coins++ ?</li>
+          <li>Условие правильное? coins &lt; 10 ?</li>
+          <li>Не забыли ли фигурные скобки?</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="section-title">Мини-проект: авто-фарм с отчётом</div>
+    <div class="card small">
+      <div class="sub-title">Готовый сценарий (можно копировать)</div>
+      <div class="code">let coins = 0;
+let goalCoins = 12;
+let steps = 0;
+
+while (coins &lt; goalCoins) {
+  coins++;
+  steps++;
+
+  // Бонус каждые 3 шага
+  if (steps % 3 === 0) {
+    coins += 2;
+    console.log("БОНУС! +2 монеты");
+  }
+
+  console.log("Шаг:", steps, "| Монеты:", coins);
+}
+
+console.log("Готово! Монет собрано:", coins, "за шагов:", steps);</div>
+
+      <div class="note warn small">
+        Если дети не знают “%”, можно убрать бонус. Но как педагогический приём — это хороший “вау-эффект” для сильных.
+      </div>
+    </div>
+
+    <div class="section-title">Дифференциация: слабая / норма / сильная группа</div>
+  </script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS-1.14 — Карточки заданий (Контрольная практика без DOM)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb; --bg-card:#ffffff; --bg-card-soft:#f8fafc;
+      --accent:#2563eb; --accent-2:#38bdf8;
+      --success:#22c55e; --warning:#f59e0b; --danger:#ef4444;
+      --text-main:#0f172a; --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-pill:999px;
+    }
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main); line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0; display:flex; justify-content:center;
+    }
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px; box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px; position:relative; overflow:hidden;
+    }
+    .page::after{
+      content:""; position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light; opacity:.22; pointer-events:none; z-index:-1;
+    }
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    .small{ font-size:12px; }
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px; padding:18px; margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+    }
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px; border-radius:999px;
+      border:1px solid #e2e8f0; background:rgba(248,250,252,.95);
+      font-size:11px; color:#64748b;
+      text-transform:uppercase; letter-spacing:.12em; white-space:nowrap;
+    }
+    .section-title{
+      margin:18px 0 10px; padding:10px 12px; border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:linear-gradient(145deg,#f8fafc,#fff);
+      font-size:13px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    }
+    .grid-2{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:18px; padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px; padding:12px; white-space:pre; overflow:auto;
+      margin-top:10px;
+    }
+    .note{
+      border-radius:18px; padding:12px; font-size:12px; margin-top:10px;
+      border:1px solid rgba(34,197,94,.35); background:rgba(240,253,244,.75);
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+    @media (max-width: 900px){ .grid-2{ grid-template-columns:1fr; } }
+    @media print{
+      body{ background:#fff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="cover">
+    <h1>JS-1.14 — Карточки заданий</h1>
+    <h2>Контрольная практика: чистая логика без DOM (варианты A / B / C)</h2>
+    <div class="tag-row">
+      <span class="tag">control</span><span class="tag">variants</span><span class="tag">no dom</span><span class="tag">tests</span><span class="tag">debug</span>
+    </div>
+    <div class="note warn small">
+      Вариант выбирает педагог. Ученик решает задачи функциями. Тесты обязательны.
+    </div>
+  </div>
+
+  <div class="section-title">Общие правила для всех вариантов</div>
+  <div class="card small">
+    <ul style="margin-left:18px;">
+      <li>каждая задача оформляется функцией</li>
+      <li>к каждой функции минимум 3 теста (если не указано иначе)</li>
+      <li>вложенность ≤ 2 уровня</li>
+      <li>DOM запрещён</li>
+      <li>после исправления ошибок — повторный прогон тестов</li>
+    </ul>
+    <div class="code">// Мини-шаблон
+function f(input){ /*...*/ return result; }
+console.log(f(x) === expected);
+console.log(f(y) === expected2);</div>
+  </div>
+
+  <div class="section-title">Вариант A (базовый)</div>
+  <div class="grid-2">
+    <div class="card small">
+      <b>A1 — gradeAccess(hero)</b><br>
+      Статусы: dead / no-pass / low-level / ok.<br>
+      <div class="note warn small">Тесты: hp=0; pass=false; level=1; ok.</div>
+    </div>
+    <div class="card small">
+      <b>A2 — sumPositive(arr)</b><br>
+      Сумма только &gt;0.<br>
+      <div class="note warn small">Тесты: смешанный массив; []; только отрицательные.</div>
+    </div>
+    <div class="card small">
+      <b>A3 — applyDamage(hero,dmg)</b><br>
+      Возвращаем новый объект, hp не ниже 0.<br>
+      <div class="note warn small">Тест: hp=2 dmg=10 → 0.</div>
+    </div>
+    <div class="card small">
+      <b>A4 — runtime debug</b><br>
+      Исправить includes-опечатку и доказать тестом.
+      <div class="code">items.inculdes("key")</div>
+    </div>
+  </div>
+
+  <div class="section-title">Вариант B (средний)</div>
+  <div class="grid-2">
+    <div class="card small">
+      <b>B1 — runRules(hero,rules)</b><br>
+      Правила: needLevel3, needGold10.<br>
+      Причины: dead / low-level / no-gold / ok.<br>
+      <div class="note danger small">dead — всегда первый приоритет.</div>
+    </div>
+    <div class="card small">
+      <b>B2 — логическая отладка</b><br>
+      Исправить границу цикла:
+      <div class="code">for (let i=0; i <= arr.length; i++)</div>
+      <div class="note warn small">Объяснить: почему i &lt; arr.length.</div>
+    </div>
+    <div class="card small">
+      <b>B3 — читабельность</b><br>
+      Переписать вложенные if в else if / guard clauses без изменения смысла.
+      <div class="note warn small">Критерий: вложенность ≤ 2.</div>
+    </div>
+    <div class="card small">
+      <b>B4 — тест-сетка</b><br>
+      Собрать 8 тестов на все функции в одном месте (быстрая проверка).
+    </div>
+  </div>
+
+  <div class="section-title">Вариант C (сложный)</div>
+  <div class="grid-2">
+    <div class="card small">
+      <b>C1 — расширение runRules</b><br>
+      Добавить правило needHP20 (hp ≥ 20) и причину low-hp.<br>
+      <div class="note warn small">Порядок: dead → low-hp → low-level → no-gold → ok.</div>
+    </div>
+    <div class="card small">
+      <b>C2 — защита входа в applyDamage</b><br>
+      Если dmg &lt; 0: вернуть героя без изменений и reason="bad-dmg" (или бросить ошибку).
+    </div>
+    <div class="card small">
+      <b>C3 — пакетная проверка</b><br>
+      Массив героев прогнать циклом через runRules. Вывод: name ok reason.
+    </div>
+    <div class="card small">
+      <b>C4 — скрытый баг от педагога</b><br>
+      Педагог меняет знак сравнения (&lt; вместо &gt;=). Ученик находит через тесты.
+      <div class="note danger small">Обязательное доказательство: тест до/после.</div>
+    </div>
+  </div>
+
+  <div class="section-title">Рубрика оценки</div>
+  <div class="card small">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:26%;">Критерий</th>
+          <th style="width:37%;">Зачёт</th>
+          <th style="width:37%;">Отлично</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Логика</td>
+          <td>4 задачи верны</td>
+          <td>6 задач верны + расширение</td>
+        </tr>
+        <tr>
+          <td>Тесты</td>
+          <td>6+ тестов</td>
+          <td>10+ тестов, крайние случаи</td>
+        </tr>
+        <tr>
+          <td>Читабельность</td>
+          <td>вложенность ≤ 2</td>
+          <td>флаги, минимум дублирования, ясные имена</td>
+        </tr>
+        <tr>
+          <td>Отладка</td>
+          <td>исправлена 1 ошибка</td>
+          <td>исправлены 2 типа ошибок + объяснение</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="small" style="color:var(--text-muted); margin-top:16px;">
+    Карточки заданий. JS-1.14 по total.html: контрольная практика — чистая логика без DOM.
+  </div>
+
+</div>
+</body>
+</html>

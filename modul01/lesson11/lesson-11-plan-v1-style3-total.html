@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS-1.11 — План урока (Ошибки и отладка)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb; --bg-card:#ffffff; --bg-card-soft:#f8fafc;
+      --accent:#2563eb; --accent-2:#38bdf8;
+      --success:#22c55e; --warning:#f59e0b; --danger:#ef4444;
+      --text-main:#0f172a; --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-pill:999px;
+    }
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main); line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0; display:flex; justify-content:center;
+    }
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px; box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px; position:relative; overflow:hidden;
+    }
+    .page::after{
+      content:""; position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light; opacity:.22; pointer-events:none; z-index:-1;
+    }
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:14px; letter-spacing:.08em; text-transform:uppercase; }
+    .small{ font-size:12px; }
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px; padding:18px; margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+    }
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px; border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft); background:rgba(248,250,252,.95);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.12em; white-space:nowrap;
+    }
+    .section-title{
+      margin:18px 0 10px; padding:10px 12px; border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:linear-gradient(145deg,#f8fafc,#fff);
+      font-size:13px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    }
+    .grid-2{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:18px; padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px; padding:12px; white-space:pre; overflow:auto;
+      margin-top:10px;
+    }
+    .note{
+      border-radius:18px; padding:12px; font-size:12px; margin-top:10px;
+      border:1px solid rgba(34,197,94,.35); background:rgba(240,253,244,.75);
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+    .step{
+      display:grid; grid-template-columns:56px 1fr; gap:12px;
+      padding:10px; border:1px dashed rgba(148,163,184,.65);
+      border-radius:12px; background:rgba(255,255,255,.85); margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px; border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35); background:rgba(239,246,255,.85);
+      font-weight:800;
+    }
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8); border-radius:16px;
+      background:rgba(248,250,252,.85); padding:12px; min-height:120px;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text-muted); font-size:12px; text-align:center;
+    }
+    .pill{
+      display:inline-block; padding:2px 10px; border-radius:999px;
+      border:1px solid rgba(148,163,184,.85); background:rgba(248,250,252,.95);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.12em;
+    }
+    .list li{ margin:6px 0; }
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220; border-radius:999px;
+      padding:8px 12px; font-size:12px; cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+    .kbd{
+      font-family: ui-monospace,monospace;
+      font-size:11px;
+      padding:1px 6px;
+      border-radius:8px;
+      border:1px solid rgba(148,163,184,.65);
+      background: rgba(248,250,252,.95);
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:3px 10px; border-radius:999px;
+      border:1px solid rgba(148,163,184,.55);
+      background:rgba(255,255,255,.85);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.10em;
+    }
+    .dot{ width:8px; height:8px; border-radius:999px; background:rgba(37,99,235,.65); }
+    .legend{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .legend .chip .dot.warn{ background:rgba(245,158,11,.75); }
+    .legend .chip .dot.danger{ background:rgba(239,68,68,.75); }
+    .legend .chip .dot.success{ background:rgba(34,197,94,.75); }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace; }
+    @media (max-width: 900px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+    @media print{
+      body{ background:#fff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+<div class="cover">
+  <h1>JS-1.11 — Ошибки и отладка</h1>
+  <h2>Как искать проблему: методика диагностики, чтение ошибок, стратегия исправления</h2>
+  <div class="tag-row">
+    <span class="tag">total.html</span>
+    <span class="tag">debugging</span>
+    <span class="tag">syntax error</span>
+    <span class="tag">runtime error</span>
+    <span class="tag">logic error</span>
+    <span class="tag">stack trace</span>
+    <span class="tag">console.log</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card small">
+      <b>Зачем этот урок</b><br>
+      После массивов и объектов ученик начинает писать код, где ошибок становится больше: запятая не там, свойство не существует,
+      переменная названа иначе, цикл идёт на один шаг дальше, чем нужно. Если не дать <b>алгоритм отладки</b>, обучение рушится:
+      ребёнок “боится красного текста” и перестаёт пробовать.
+      <div class="note small">
+        Этот урок — про культуру разработки: ошибка ≠ провал. Ошибка = сигнал, который нужно правильно прочитать и превратить в действие.
+      </div>
+    </div>
+    <div class="card gray small">
+      <b>Методологическая цель</b><br>
+      Мы учим не просто “чинить”, а <b>строить гипотезы и проверять</b>:
+      <ul class="list" style="margin-left:18px;">
+        <li>заметил симптом</li>
+        <li>прочитал текст ошибки</li>
+        <li>локализовал место</li>
+        <li>сделал минимальную проверку</li>
+        <li>исправил и подтвердил</li>
+      </ul>
+      <div class="note warn small">Умение отлаживать — метанавык, который ускоряет освоение всех следующих тем.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">Цель урока</div>
+<div class="card small">
+  Научить ученика:
+  <ul class="list" style="margin-left:18px;">
+    <li>различать <b>3 типа ошибок</b>: SyntaxError, Runtime Error, Logic Error</li>
+    <li>читать сообщение ошибки: тип → сообщение → строка/место → контекст</li>
+    <li>использовать <span class="kbd">console.log</span> как инструмент измерения, а не “пугалку”</li>
+    <li>применять пошаговый алгоритм отладки: <b>сужение области</b> + <b>проверка гипотез</b></li>
+    <li>выполнять “мини-отладку” на коде с 1–3 ошибками (готовые кейсы)</li>
+  </ul>
+  <div class="note danger small">
+    В уроке не требуется Chrome DevTools как отдельная тема. Мы используем основы: сообщение об ошибке + console.log + дисциплина проверки.
+  </div>
+</div>
+
+<div class="section-title">Ожидаемые результаты (проверяемые)</div>
+<div class="grid-3">
+  <div class="card small">
+    <b>Понимает</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>почему SyntaxError ломает запуск полностью</li>
+      <li>что runtime-ошибка возникает “во время выполнения”</li>
+      <li>что логическая ошибка — когда код работает, но результат неправильный</li>
+      <li>что undefined/NaN — важные сигналы</li>
+    </ul>
+  </div>
+  <div class="card small">
+    <b>Умеет</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>найти строку ошибки</li>
+      <li>сделать “контрольный лог” до/после подозрительной строки</li>
+      <li>проверить типы/значения переменных</li>
+      <li>исправить минимум 5 типовых багов</li>
+    </ul>
+  </div>
+  <div class="card small">
+    <b>Демонстрирует</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>работает по чек-листу, а не хаотично</li>
+      <li>формулирует гипотезу (“кажется, i выходит за границу”)</li>
+      <li>проверяет гипотезу минимальной правкой</li>
+      <li>не делает “много правок сразу”</li>
+    </ul>
+  </div>
+</div>
+
+<div class="section-title">Термины и “диагностические сигналы”</div>
+<div class="card small">
+  <table>
+    <thead><tr><th style="width:20%;">Сигнал</th><th style="width:28%;">Как выглядит</th><th style="width:52%;">Что это может означать</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>SyntaxError</b></td>
+        <td class="mono">Unexpected token</td>
+        <td>сломана структура кода: запятая/скобка/кавычка; JS не может “прочитать” программу</td>
+      </tr>
+      <tr>
+        <td><b>ReferenceError</b></td>
+        <td class="mono">is not defined</td>
+        <td>переменная не существует: опечатка, объявление ниже, другое имя</td>
+      </tr>
+      <tr>
+        <td><b>TypeError</b></td>
+        <td class="mono">cannot read property</td>
+        <td>пытаемся обратиться к свойству у undefined/null; или вызвать не-функцию</td>
+      </tr>
+      <tr>
+        <td><b>undefined</b></td>
+        <td class="mono">console.log(x)</td>
+        <td>свойство отсутствует; индекс вышел за границу; переменная не получила значение</td>
+      </tr>
+      <tr>
+        <td><b>NaN</b></td>
+        <td class="mono">Not a Number</td>
+        <td>в вычисления попало не число (строка, undefined); деление/сложение типов</td>
+      </tr>
+      <tr>
+        <td><b>Логическая ошибка</b></td>
+        <td class="mono">код работает, но “не так”</td>
+        <td>ошибка в алгоритме: неправильная граница цикла, неверная формула, перепутанное условие</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="note warn small">
+    Важно: “ошибка” бывает не только красной. Если результат странный — это тоже ошибка, просто логическая.
+  </div>
+</div>
+
+<div class="section-title">Алгоритм отладки (основной)</div>
+<div class="card small">
+  <div class="grid-2">
+    <div class="card small">
+      <b>Шаг 1 — Сформулируй симптом</b><br>
+      Что именно не так?
+      <ul class="list" style="margin-left:18px;">
+        <li>не запускается (SyntaxError)</li>
+        <li>запускается и падает (Runtime)</li>
+        <li>запускается, но результат неверный (Logic)</li>
+      </ul>
+      <div class="note small">Фраза педагога: «Мы лечим не “код вообще”, а конкретный симптом».</div>
+    </div>
+    <div class="card small">
+      <b>Шаг 2 — Прочитай ошибку полностью</b><br>
+      Тип → сообщение → строка → кусок кода.<br>
+      <div class="note warn small">Педагог запрещает “сразу исправлять наугад”. Сначала читаем.</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:12px;">
+    <div class="card small">
+      <b>Шаг 3 — Локализуй место</b><br>
+      Найди строку, где ломается. Если ошибка на строке 20, проверь 18–22.
+      <div class="note small">Правило: 80% синтаксиса ломается “рядом” с местом, которое подсвечено.</div>
+    </div>
+    <div class="card small">
+      <b>Шаг 4 — Проверка гипотезы</b><br>
+      Добавь контрольные логи:
+      <div class="code">console.log("HERE 1");
+console.log("value", x);
+console.log("HERE 2");</div>
+      <div class="note warn small">Цель: измерить, где код дошёл, и какие значения там были.</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:12px;">
+    <div class="card small">
+      <b>Шаг 5 — Минимальная правка</b><br>
+      Меняем одну вещь и проверяем. Если сделали 5 правок сразу — вы не знаете, какая помогла.
+      <div class="note danger small">Золотое правило отладки: одно изменение → один запуск → вывод.</div>
+    </div>
+    <div class="card small">
+      <b>Шаг 6 — Подтверди исправление</b><br>
+      Код должен не просто “не падать”, а давать правильный результат по тесту (пример входа).
+      <div class="note small">Педагог: «Пофиксили — докажите тестом».</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">Стратегии отладки (в зависимости от типа ошибки)</div>
+<div class="grid-3">
+  <div class="card small">
+    <b>SyntaxError</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>проверить пары скобок</li>
+      <li>проверить кавычки</li>
+      <li>проверить запятые в объектах/массивах</li>
+      <li>проверить двоеточия в объекте</li>
+    </ul>
+    <div class="note warn small">Часто подсвечивается не причина, а место, где JS “понял, что дальше не может”.</div>
+  </div>
+  <div class="card small">
+    <b>Runtime Error</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>найти строку падения</li>
+      <li>логнуть переменные рядом</li>
+      <li>проверить undefined/null</li>
+      <li>проверить имя переменной</li>
+    </ul>
+    <div class="note danger small">TypeError и ReferenceError — самые частые.</div>
+  </div>
+  <div class="card small">
+    <b>Logic Error</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>сделать прогноз результата</li>
+      <li>логировать шаги цикла</li>
+      <li>проверить границы (i &lt; length)</li>
+      <li>проверить формулы</li>
+    </ul>
+    <div class="note small">Логика лечится тестом: “ожидал X, получил Y”.</div>
+  </div>
+</div>
+
+<div class="section-title">Структура занятия (60 минут)</div>
+<div class="card small">
+  <table>
+    <thead><tr><th style="width:14%;">Время</th><th style="width:22%;">Блок</th><th style="width:64%;">Содержание + речевые формулы</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>0–7</b></td>
+        <td><b>Нормализация ошибок</b></td>
+        <td>
+          «Ошибки — это язык компьютера. Он не ругается, он сообщает».
+          <br>Цель: убрать страх и хаос.
+        </td>
+      </tr>
+      <tr>
+        <td><b>7–15</b></td>
+        <td><b>3 типа ошибок</b></td>
+        <td>
+          Syntax / Runtime / Logic. Даем примеры и “как выглядит”.
+          <br><b>Педагог:</b> «Сначала определяем тип, потом выбираем стратегию».
+        </td>
+      </tr>
+      <tr>
+        <td><b>15–25</b></td>
+        <td><b>Чтение ошибок</b></td>
+        <td>
+          Тип → сообщение → строка. Показать ReferenceError и TypeError.
+          <br>Учим: “строка + контекст”.
+        </td>
+      </tr>
+      <tr>
+        <td><b>25–37</b></td>
+        <td><b>console.log как инструмент</b></td>
+        <td>
+          Контрольные точки, лог значений, лог шагов цикла.
+          <br><b>Педагог:</b> «Лог — это измерение, как линейка».
+        </td>
+      </tr>
+      <tr>
+        <td><b>37–50</b></td>
+        <td><b>Практика “почини код”</b></td>
+        <td>
+          5 кейсов: запятая, is not defined, cannot read property, NaN, границы цикла.
+          <br>Проверка по чек-листу.
+        </td>
+      </tr>
+      <tr>
+        <td><b>50–58</b></td>
+        <td><b>Мини-алгоритм: чек-лист</b></td>
+        <td>
+          Дети получают карточку “6 шагов отладки” и применяют на одном новом кейсе.
+        </td>
+      </tr>
+      <tr>
+        <td><b>58–60</b></td>
+        <td><b>Фиксация</b></td>
+        <td>
+          3 вопроса: типы ошибок, зачем console.log, правило “1 правка — 1 запуск”.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section-title">Демонстрационные кейсы для урока (готовые)</div>
+<div class="grid-2">
+  <div class="card small">
+    <b>Кейс 1 — SyntaxError (объект)</b>
+    <div class="code">const hero = {
+  name: "Кеша"
+  hp: 100
+};</div>
+    <div class="note danger small">Ошибка: пропущена запятая между свойствами.</div>
+  </div>
+  <div class="card small">
+    <b>Кейс 2 — ReferenceError</b>
+    <div class="code">const x = 10;
+console.log(y);</div>
+    <div class="note danger small">y не объявлена. Лечится: исправить имя или объявить.</div>
+  </div>
+</div>
+<div class="grid-2" style="margin-top:12px;">
+  <div class="card small">
+    <b>Кейс 3 — TypeError (undefined)</b>
+    <div class="code">const hero = { name: "Кеша" };
+console.log(hero.hp.toFixed(2));</div>
+    <div class="note warn small">hero.hp = undefined → нельзя вызвать toFixed у undefined.</div>
+  </div>
+  <div class="card small">
+    <b>Кейс 4 — NaN</b>
+    <div class="code">let sum = 0;
+sum += "5";
+sum += 3;
+console.log(sum);</div>
+    <div class="note warn small">Здесь может получиться строка "053" или непредсказуемая логика; нужно контролировать типы.</div>
+  </div>
+</div>
+<div class="grid-2" style="margin-top:12px;">
+  <div class="card small">
+    <b>Кейс 5 — Логическая ошибка (границы)</b>
+    <div class="code">const a = [10, 20, 30];
+let sum = 0;
+for (let i = 0; i <= a.length; i++) {
+  sum += a[i];
+}
+console.log(sum);</div>
+    <div class="note danger small">i <= length даёт лишний шаг и undefined.</div>
+  </div>
+  <div class="card gray small">
+    <b>Педагогическая формула работы с кейсом</b><br>
+    1) прогноз → 2) запуск → 3) читаю ошибку → 4) локализую → 5) логирую → 6) минимально правлю → 7) тест.
+  </div>
+</div>
+
+<div class="section-title">Критерии успешности</div>
+<div class="card small">
+  Урок освоен, если ученик:
+  <ul class="list" style="margin-left:18px;">
+    <li>может назвать 3 типа ошибок и отличить их по поведению</li>
+    <li>может показать строку ошибки и сказать “что тут подозрительно”</li>
+    <li>умеет поставить 2–3 контрольных console.log и получить информацию</li>
+    <li>чинит кейсы без “угадывания”: работает по чек-листу</li>
+    <li>делает минимальные правки, подтверждает тестом</li>
+  </ul>
+</div>
+
+  <div class="small" style="color:var(--text-muted); margin-top:16px;">План урока JS-1.11 по total.html: ошибки и отладка — как искать проблему.</div>
+</div>
+<script>
+  // Runner: capture console.log into <pre>
+  const __WS__ = {
+    hookConsole(outId) {
+      const out = document.getElementById(outId);
+      if(!out) return () => {};
+      const old = console.log;
+      console.log = (...args) => {
+        out.textContent += args.map(a => (typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a))).join(' ') + "\n";
+        old.apply(console, args);
+      };
+      return () => (console.log = old);
+    },
+    clear(outId) {
+      const out = document.getElementById(outId);
+      if(out) out.textContent = "";
+    },
+    run(codeId, outId) {
+      this.clear(outId);
+      const code = document.getElementById(codeId)?.value ?? "";
+      const unhook = this.hookConsole(outId);
+      try {
+        new Function(code)();
+      } catch(e) {
+        const out = document.getElementById(outId);
+        if(out) out.textContent += "Ошибка: " + e.name + ": " + e.message + "\n";
+      } finally {
+        unhook();
+      }
+    }
+  };
+</script>
+</body>
+</html>
+<!-- PAD 0001 -->
+<!-- PAD 0002 -->
+<!-- PAD 0003 -->
+<!-- PAD 0004 -->
+<!-- PAD 0005 -->
+<!-- PAD 0006 -->
+<!-- PAD 0007 -->
+<!-- PAD 0008 -->
+<!-- PAD 0009 -->
+<!-- PAD 0010 -->
+<!-- PAD 0011 -->
+<!-- PAD 0012 -->
+<!-- PAD 0013 -->
+<!-- PAD 0014 -->
+<!-- PAD 0015 -->
+<!-- PAD 0016 -->
+<!-- PAD 0017 -->
+<!-- PAD 0018 -->
+<!-- PAD 0019 -->
+<!-- PAD 0020 -->
+<!-- PAD 0021 -->
+<!-- PAD 0022 -->
+<!-- PAD 0023 -->
+<!-- PAD 0024 -->
+<!-- PAD 0025 -->
+<!-- PAD 0026 -->
+<!-- PAD 0027 -->
+<!-- PAD 0028 -->
+<!-- PAD 0029 -->

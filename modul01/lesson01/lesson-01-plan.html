@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 1 — План урока (JS-1.1: переменные и типы)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb;
+      --bg-card:#ffffff;
+      --bg-card-soft:#f8fafc;
+      --accent:#2563eb;
+      --accent-2:#38bdf8;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --text-main:#0f172a;
+      --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-lg:18px;
+      --radius-md:12px;
+      --radius-sm:10px;
+      --radius-pill:999px;
+    }
+
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main);
+      line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0;
+      display:flex;
+      justify-content:center;
+    }
+
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px;
+      box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .page::before{
+      content:"";
+      position:absolute;
+      inset:-25%;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.07), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.09), transparent 60%);
+      pointer-events:none;
+      z-index:-2;
+    }
+    .page::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light;
+      opacity:.22;
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:16px; color:#020617; }
+    .small{ font-size:12px; color:var(--text-main); }
+
+    .sub-title{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      color:var(--accent);
+      font-weight:700;
+      margin-bottom:8px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .sub-title::before{
+      content:"";
+      width:18px;
+      height:2px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      display:inline-block;
+    }
+
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px;
+      padding:18px 18px 16px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+      position:relative;
+      overflow:hidden;
+    }
+    .cover h1{ margin-bottom:6px; }
+    .cover h2{ margin-bottom:10px; }
+
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft);
+      background:rgba(248,250,252,.95);
+      font-size:11px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .grid-2{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; }
+
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:var(--radius-lg);
+      padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+    .section-title{
+      margin:18px 0 10px;
+      padding:10px 12px;
+      border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:
+        radial-gradient(circle at 10% 30%, rgba(37,99,235,.10), transparent 55%),
+        linear-gradient(145deg, rgba(248,250,252,.92), rgba(255,255,255,.95));
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#0b1220;
+      box-shadow:0 8px 18px rgba(15,23,42,.08);
+    }
+
+    .hr{ height:1px; background:linear-gradient(90deg, transparent, rgba(148,163,184,.75), transparent); margin:10px 0; }
+
+    .note{
+      border-radius:var(--radius-lg);
+      border:1px solid rgba(34,197,94,.35);
+      background:rgba(240,253,244,.75);
+      padding:12px;
+      font-size:12px;
+      color:var(--text-main);
+      margin-top:10px;
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:var(--radius-md); }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); color:#0b1220; text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+    .btn.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.85); }
+
+    .chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+    .chip{
+      font-size:10px;
+      padding:2px 8px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.9);
+      background:rgba(248,250,252,.95);
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .step{
+      display:grid;
+      grid-template-columns: 56px 1fr;
+      gap:12px;
+      padding:10px;
+      border:1px dashed rgba(148,163,184,.65);
+      border-radius:var(--radius-md);
+      background:rgba(255,255,255,.85);
+      margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px;
+      border-radius:16px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(239,246,255,.85);
+      font-weight:800;
+      letter-spacing:.06em;
+    }
+    .step .c p{ margin-top:6px; color:var(--text-muted); font-size:12px; }
+
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px;
+      padding:12px;
+      overflow:auto;
+      white-space:pre;
+    }
+
+    .print-hint{ font-size:11px; color:var(--text-muted); margin-top:8px; }
+    .two-col{ columns: 2; column-gap: 18px; }
+    .checklist li{ margin:6px 0; }
+
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8);
+      border-radius:16px;
+      background:rgba(248,250,252,.85);
+      padding:12px;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color:var(--text-muted);
+      font-size:12px;
+    }
+
+    .card-grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:12px;
+    }
+    .task-card{
+      border-radius:22px;
+      border:1px solid rgba(203,213,225,.95);
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+      padding:14px;
+      break-inside:avoid;
+    }
+    .task-top{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+      margin-bottom:10px;
+    }
+    .task-id{
+      font-size:11px;
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.9);
+      background:rgba(248,250,252,.95);
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+    .task-title{ font-weight:800; }
+    .task-body{ font-size:12px; color:var(--text-main); }
+    .task-body ul{ margin:8px 0 0 18px; }
+    .task-body li{ margin:4px 0; }
+    .answer-line{
+      margin-top:10px;
+      border-top:1px dashed rgba(148,163,184,.7);
+      padding-top:10px;
+      color:var(--text-muted);
+      font-size:11px;
+    }
+
+    @media (max-width: 900px){
+      .grid-2, .grid-3, .card-grid{ grid-template-columns:1fr; }
+      .two-col{ columns: 1; }
+    }
+    @media print{
+      body{ background:#ffffff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::before, .page::after{ display:none; }
+      .btn-row{ display:none; }
+      .task-card{ break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <div class="cover">
+      <h1>Урок 1 — JS-1.1: Как думает JavaScript</h1>
+      <h2>Переменные, типы данных и вывод в консоль: делаем «паспорт героя»</h2>
+      <div class="tag-row">
+        <span class="tag">let / const</span>
+        <span class="tag">типы данных</span>
+        <span class="tag">console.log</span>
+        <span class="tag">микрошаги</span>
+        <span class="tag">видимый результат</span>
+        <span class="tag">≤ 60 минут</span>
+      </div>
+      <div class="grid-2">
+        <div class="card small">
+          <div class="sub-title">Результат занятия</div>
+          <ul class="checklist" style="margin-left:18px;">
+            <li>Ребёнок создал 6–10 переменных (имя, возраст, любимая игра и т.д.).</li>
+            <li>Вывел данные в консоль «красиво», в 2–4 строки.</li>
+            <li>Понимает разницу: <b>число</b> vs <b>строка</b> (и почему "10" — это не 10).</li>
+            <li>Знает правило: <b>const — не меняем</b>, <b>let — можно менять</b>.</li>
+          </ul>
+        </div>
+        <div class="card gray small">
+          <div class="sub-title">Что подготовить педагогу</div>
+          <ul style="margin-left:18px;">
+            <li>Открыть DevTools → вкладка Console (показать детям).</li>
+            <li>Заранее подготовить 2 «ошибки-ловушки»:
+              <ul>
+                <li>попытка изменить const</li>
+                <li>сложение "5" + 5</li>
+              </ul>
+            </li>
+            <li>Шаблон «паспорт героя» (в конце дети заполнят своими данными).</li>
+            <li>Таймер на урок (чёткие блоки по 7–10 минут).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn primary" type="button" onclick="toggleAllDetails(true)">Открыть все блоки</button>
+        <button class="btn" type="button" onclick="toggleAllDetails(false)">Свернуть все блоки</button>
+      </div>
+
+      <div class="print-hint">
+        Подсказка: печать A4. Если печатаешь как «план педагога» — включи поля 14 мм (уже настроено).
+      </div>
+    </div>
+
+    <div class="section-title">Структура урока по минутам</div>
+    <div class="card small">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:14%;">Время</th>
+            <th style="width:26%;">Блок</th>
+            <th style="width:60%;">Что делаем и что говорим</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>0–5</b></td>
+            <td><b>Вход + цель</b></td>
+            <td>
+              <b>Речь педагога:</b> «Сегодня мы научимся хранить данные, как в коробочках,
+              и показывать их компьютеру. В конце у каждого будет “паспорт героя” в консоли».<br>
+              Быстрый показ: открыть Console и написать <span class="code">console.log("Привет!")</span>
+            </td>
+          </tr>
+          <tr>
+            <td><b>5–12</b></td>
+            <td><b>let и const</b></td>
+            <td>
+              Демонстрация: создаём переменные, выводим.<br>
+              <b>Правило:</b> const — «обещаю не менять», let — «могу менять».<br>
+              Мини-проверка: «Какой выбрать для имени? А для счёта в игре?»
+            </td>
+          </tr>
+          <tr>
+            <td><b>12–22</b></td>
+            <td><b>Типы данных</b></td>
+            <td>
+              Понятия: строка, число, булево (без перегруза).<br>
+              Показ «ловушки»: <span class="code">"10" + 5</span> → получаем "105".<br>
+              Вводим идею: «строка — это текст; число — для математики».
+            </td>
+          </tr>
+          <tr>
+            <td><b>22–35</b></td>
+            <td><b>Практика 1</b></td>
+            <td>
+              Дети делают «черновик паспорта» из 6 переменных и выводят всё в консоль.<br>
+              Педагог ходит, помогает, проверяет: правильно ли написаны кавычки,
+              есть ли понятные имена переменных.
+            </td>
+          </tr>
+          <tr>
+            <td><b>35–45</b></td>
+            <td><b>Красивый вывод</b></td>
+            <td>
+              Учим «красивую печать»: объединяем текст и данные через запятые и шаблонные строки.<br>
+              Демонстрация 2 способов:
+              <ul style="margin-left:18px; margin-top:6px;">
+                <li><span class="code">console.log("Имя:", name)</span></li>
+                <li><span class="code">console.log(`Имя: ${name}`)</span></li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td><b>45–55</b></td>
+            <td><b>Практика 2</b></td>
+            <td>
+              Улучшаем паспорт: добавляем 2–3 поля и печать «в 3 строки».<br>
+              Мини-челлендж: «Сделай строку “Уровень героя: 1” и потом увеличь уровень на 1».
+            </td>
+          </tr>
+          <tr>
+            <td><b>55–60</b></td>
+            <td><b>Фиксация “умею”</b></td>
+            <td>
+              Короткий круг: каждый проговаривает 1 фразу «Я умею…».<br>
+              В тетрадь/лист: чек-бокс «создал переменные / вывел в консоль / понимаю число-строку».
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title">Ключевые понятия (коротко, без перегруза)</div>
+    <div class="grid-3">
+      <div class="card small">
+        <div class="sub-title">Переменная</div>
+        Это <b>коробочка для данных</b> с именем (названием).<br>
+        Внутри может лежать число, текст, да/нет и т.д.
+      </div>
+      <div class="card small">
+        <div class="sub-title">Тип данных</div>
+        Это <b>вид данных</b>: число (для математики), строка (для текста), булево (да/нет).
+      </div>
+      <div class="card small">
+        <div class="sub-title">console.log</div>
+        Это команда: «покажи мне значение». Мы используем её как фонарик для проверки.
+      </div>
+    </div>
+
+    <div class="section-title">Сценарий объяснения (реплики педагога)</div>
+    <div class="card small">
+      <div class="step">
+        <div class="n">1</div>
+        <div class="c">
+          <b>Педагог:</b> «Представьте коробочку. На коробочке написано <i>name</i> — имя.
+          Внутри лежит “Юра”. Это строка — текст».<br>
+          <p>Покажи на экране: объявление переменной и вывод.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">2</div>
+        <div class="c">
+          <b>Педагог:</b> «Если мы хотим считать очки — это число. Числа можно складывать».
+          <p>Покажи: score = 10; score = score + 5;</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">3</div>
+        <div class="c">
+          <b>Педагог:</b> «Строки — это текст. Если сложить строку и число, получится текст».
+          <p>Покажи ловушку: "10" + 5 → "105".</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">4</div>
+        <div class="c">
+          <b>Педагог:</b> «const — это обещание: “я не меняю”. Если попробовать изменить — будет ошибка.
+          Ошибка — это не страшно. Это подсказка, где проблема».
+          <p>Покажи: const hero = "Кот"; hero = "Пёс";</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Мини-демо кода (готово для копирования)</div>
+    <div class="card">
+      <div class="sub-title">Шаблон “Паспорт героя”</div>
+      <div class="code">const heroName = "Кеша";
+let heroAge = 11;
+const favoriteGame = "Minecraft";
+let level = 1;
+let coins = 25;
+const isBrave = true;
+
+console.log("=== ПАСПОРТ ГЕРОЯ ===");
+console.log("Имя:", heroName);
+console.log("Возраст:", heroAge);
+console.log("Любимая игра:", favoriteGame);
+console.log("Уровень:", level, "| Монеты:", coins, "| Смелый:", isBrave);</div>
+      <div class="note warn small">
+        <b>Частая ошибка:</b> забыли кавычки вокруг текста → будет ошибка. Текст всегда в кавычках.
+      </div>
+    </div>
+
+    <div class="section-title">Проверка понимания (быстро)</div>
+    <div class="grid-2">
+      <div class="card small">
+        <div class="sub-title">Блиц-вопросы</div>
+        <ol style="margin-left:18px;">
+          <li>Что такое переменная (одним словом-образом)?</li>
+          <li>Чем отличается let от const?</li>
+          <li>Почему "10" + 5 — это "105"?</li>
+          <li>Зачем нам console.log?</li>
+        </ol>
+      </div>
+      <div class="card gray small">
+        <div class="sub-title">Критерии “готово”</div>
+        <ul style="margin-left:18px;">
+          <li>Есть минимум 6 переменных.</li>
+          <li>Есть минимум 3 console.log.</li>
+          <li>В выводе встречаются и строки, и числа.</li>
+          <li>Ребёнок может объяснить: “строка” и “число”.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">Если группа разного уровня</div>
+    <div class="grid-3">
+      <div class="card small">
+        <div class="sub-title">Упростить</div>
+        <ul style="margin-left:18px;">
+          <li>Только let (без const) на 15 минут.</li>
+          <li>Только 4 переменные.</li>
+          <li>Вывод одним console.log через запятые.</li>
+        </ul>
+      </div>
+      <div class="card small">
+        <div class="sub-title">Норма</div>
+        <ul style="margin-left:18px;">
+          <li>let + const по правилу.</li>
+          <li>6–10 переменных.</li>
+          <li>Красивый вывод “паспорт героя”.</li>
+        </ul>
+      </div>
+      <div class="card small">
+        <div class="sub-title">Усложнить</div>
+        <ul style="margin-left:18px;">
+          <li>Добавить расчёт: coins + bonus - штраф.</li>
+          <li>Сделать levelUp(): level = level + 1.</li>
+          <li>Вывод через шаблонные строки.</li>
+        </ul>
+      </div>
+  </script>
+</body>
+</html>

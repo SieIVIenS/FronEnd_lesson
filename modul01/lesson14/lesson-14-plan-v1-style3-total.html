@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS-1.14 — План урока (Контрольная практика: чистая логика без DOM)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb; --bg-card:#ffffff; --bg-card-soft:#f8fafc;
+      --accent:#2563eb; --accent-2:#38bdf8;
+      --success:#22c55e; --warning:#f59e0b; --danger:#ef4444;
+      --text-main:#0f172a; --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-pill:999px;
+    }
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main); line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0; display:flex; justify-content:center;
+    }
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px; box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px; position:relative; overflow:hidden;
+    }
+    .page::after{
+      content:""; position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light; opacity:.22; pointer-events:none; z-index:-1;
+    }
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    .small{ font-size:12px; }
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px; padding:18px; margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+    }
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px; border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft); background:rgba(248,250,252,.95);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.12em; white-space:nowrap;
+    }
+    .section-title{
+      margin:18px 0 10px; padding:10px 12px; border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:linear-gradient(145deg,#f8fafc,#fff);
+      font-size:13px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    }
+    .grid-2{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:18px; padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+    .note{
+      border-radius:18px; padding:12px; font-size:12px; margin-top:10px;
+      border:1px solid rgba(34,197,94,.35); background:rgba(240,253,244,.75);
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+    .list li{ margin:6px 0; }
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+    @media (max-width: 900px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+    @media print{
+      body{ background:#fff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="cover">
+    <h1>JS-1.14 — Контрольная практика</h1>
+    <h2>Чистая логика без DOM: проверка мышления, структуры и отладки</h2>
+    <div class="tag-row">
+      <span class="tag">total.html</span>
+      <span class="tag">контроль</span>
+      <span class="tag">pure logic</span>
+      <span class="tag">no dom</span>
+      <span class="tag">tests</span>
+      <span class="tag">debug</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card small">
+        <b>Зачем “без DOM”</b><br>
+        DOM создаёт “шум”: кнопки, события, поля, верстка. В контрольной мы измеряем:
+        <ul class="list" style="margin-left:18px;">
+          <li>правильность ветвлений и сценариев</li>
+          <li>понимание циклов и границ массива</li>
+          <li>работу с объектами (свойства, копии, обновления)</li>
+          <li>умение тестировать и отлаживать</li>
+        </ul>
+        <div class="note warn small">
+          Цель: доказать, что ученик владеет “движком” (логикой), а не только “панелью управления” (DOM).
+        </div>
+      </div>
+      <div class="card gray small">
+        <b>Что считается “сдано”</b><br>
+        <ul class="list" style="margin-left:18px;">
+          <li>решены минимум 4 задания из 6</li>
+          <li>к каждому решению есть тесты</li>
+          <li>после правок тесты прогоняются повторно</li>
+          <li>читабельность: вложенность ≤ 2 уровня</li>
+        </ul>
+        <div class="note danger small">
+          “Один пример работает” — не зачёт. Нужны разные входы + краевые случаи.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Цели урока (измеримые)</div>
+  <div class="card small">
+    По итогам ученик должен уметь:
+    <ul class="list" style="margin-left:18px;">
+      <li>строить условия в читаемой форме (else if / guard clauses)</li>
+      <li>проходить массив циклом без ошибок границ</li>
+      <li>отделять “данные” от “представления” (DOM не нужен)</li>
+      <li>работать с объектом: чтение/изменение свойств, копирование</li>
+      <li>писать тест-кейсы и использовать их как доказательство корректности</li>
+      <li>чинить runtime-ошибки (опечатки/методы) и логические ошибки (неверные условия)</li>
+    </ul>
+  </div>
+
+  <div class="section-title">Формат контрольной</div>
+  <div class="card small">
+    <b>Единая форма для каждой задачи:</b>
+    <ul class="list" style="margin-left:18px;">
+      <li><b>Описание</b> (что сделать)</li>
+      <li><b>Вход</b> (какие данные приходят)</li>
+      <li><b>Выход</b> (что вернуть/вывести)</li>
+      <li><b>Тесты</b> (3–4 входа и ожидаемые результаты)</li>
+    </ul>
+    <div class="note warn small">
+      Ученик может писать в одном файле. Главное — чётко отделить задачи комментариями.
+    </div>
+  </div>
+
+  <div class="section-title">Задания (ядро урока)</div>
+  <div class="card small">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:10%;">№</th>
+          <th style="width:30%;">Тема</th>
+          <th style="width:60%;">Что проверяем</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>1</b></td>
+          <td>Условия: доступ</td>
+          <td>приоритет проверок, статусы, читабельность (без 4-уровневых вложенностей)</td>
+        </tr>
+        <tr>
+          <td><b>2</b></td>
+          <td>Цикл + массив</td>
+          <td>границы, суммирование, корректная работа с пустым массивом</td>
+        </tr>
+        <tr>
+          <td><b>3</b></td>
+          <td>Объект: урон</td>
+          <td>копия объекта, hp не уходит в минус, побочные эффекты</td>
+        </tr>
+        <tr>
+          <td><b>4</b></td>
+          <td>Движок правил</td>
+          <td>универсальная логика: правила применимы к разным героям</td>
+        </tr>
+        <tr>
+          <td><b>5</b></td>
+          <td>Runtime-отладка</td>
+          <td>ошибка выполнения, чтение сообщения, точечная правка</td>
+        </tr>
+        <tr>
+          <td><b>6</b></td>
+          <td>Логическая отладка</td>
+          <td>код без ошибок, но результат неправильный (границы цикла)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Тайминг и сценарий (60–75 минут)</div>
+  <div class="card small">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:14%;">Время</th>
+          <th style="width:22%;">Блок</th>
+          <th style="width:64%;">Действия педагога</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>0–8</b></td>
+          <td>Ввод</td>
+          <td>Фиксируем правила “без DOM”, показываем формат тестов: вход → expected. Объясняем, что проверяем качество логики.</td>
+        </tr>
+        <tr>
+          <td><b>8–18</b></td>
+          <td>Задание 1</td>
+          <td>Проговариваем порядок проверок: “самое критичное” сверху (hp<=0). Следим за вложенностью ≤2.</td>
+        </tr>
+        <tr>
+          <td><b>18–30</b></td>
+          <td>Задание 2</td>
+          <td>Вспоминаем границы цикла: i &lt; arr.length. Просим 3 теста, включая [].</td>
+        </tr>
+        <tr>
+          <td><b>30–40</b></td>
+          <td>Задание 3</td>
+          <td>Поясняем мутацию: нельзя менять исходный hero. Делать копию { ...hero }. Обязателен тест на “hp не ниже 0”.</td>
+        </tr>
+        <tr>
+          <td><b>40–55</b></td>
+          <td>Задание 4</td>
+          <td>Строим “движок”: правила как строки. Приоритет “dead” всегда первый. Тестируем разные наборы rules.</td>
+        </tr>
+        <tr>
+          <td><b>55–70</b></td>
+          <td>Отладка 5–6</td>
+          <td>Чек-лист: ошибка → строка → гипотеза → 1 правка → тест. В логической отладке — ищем неверную границу.</td>
+        </tr>
+        <tr>
+          <td><b>70–75</b></td>
+          <td>Сдача</td>
+          <td>Ученик прогоняет тесты, показывает вывод, комментирует “почему так”, педагог фиксирует баллы по рубрике.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Оценивание (прозрачно)</div>
+  <div class="grid-3">
+    <div class="card small">
+      <b>Логика (0–10)</b>
+      <ul class="list" style="margin-left:18px;">
+        <li>верные ветки</li>
+        <li>нет пропусков случаев</li>
+        <li>приоритеты соблюдены</li>
+      </ul>
+    </div>
+    <div class="card small">
+      <b>Тесты (0–10)</b>
+      <ul class="list" style="margin-left:18px;">
+        <li>6+ тестов</li>
+        <li>есть краевые случаи</li>
+        <li>после правки тесты повторены</li>
+      </ul>
+    </div>
+    <div class="card small">
+      <b>Читабельность (0–10)</b>
+      <ul class="list" style="margin-left:18px;">
+        <li>вложенность ≤ 2</li>
+        <li>понятные имена</li>
+        <li>минимум дублирования</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="small" style="color:var(--text-muted); margin-top:16px;">
+    План урока. JS-1.14 по total.html: контрольная практика — чистая логика без DOM.
+  </div>
+
+</div>
+</body>
+</html>

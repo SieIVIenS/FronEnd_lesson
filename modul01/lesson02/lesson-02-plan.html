@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 2 — План урока (JS-1.2: операции и математика)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb;
+      --bg-card:#ffffff;
+      --bg-card-soft:#f8fafc;
+      --accent:#2563eb;
+      --accent-2:#38bdf8;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --text-main:#0f172a;
+      --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-lg:18px;
+      --radius-md:12px;
+      --radius-sm:10px;
+      --radius-pill:999px;
+    }
+
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main);
+      line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0;
+      display:flex;
+      justify-content:center;
+    }
+
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px;
+      box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .page::before{
+      content:"";
+      position:absolute;
+      inset:-25%;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.07), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.09), transparent 60%);
+      pointer-events:none;
+      z-index:-2;
+    }
+    .page::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light;
+      opacity:.22;
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:16px; color:#020617; }
+    .small{ font-size:12px; color:var(--text-main); }
+
+    .sub-title{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      color:var(--accent);
+      font-weight:700;
+      margin-bottom:8px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .sub-title::before{
+      content:"";
+      width:18px;
+      height:2px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      display:inline-block;
+    }
+
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px;
+      padding:18px 18px 16px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+      position:relative;
+      overflow:hidden;
+    }
+    .cover h1{ margin-bottom:6px; }
+    .cover h2{ margin-bottom:10px; }
+
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft);
+      background:rgba(248,250,252,.95);
+      font-size:11px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .grid-2{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; }
+
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:var(--radius-lg);
+      padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+    .section-title{
+      margin:18px 0 10px;
+      padding:10px 12px;
+      border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:
+        radial-gradient(circle at 10% 30%, rgba(37,99,235,.10), transparent 55%),
+        linear-gradient(145deg, rgba(248,250,252,.92), rgba(255,255,255,.95));
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#0b1220;
+      box-shadow:0 8px 18px rgba(15,23,42,.08);
+    }
+
+    .hr{ height:1px; background:linear-gradient(90deg, transparent, rgba(148,163,184,.75), transparent); margin:10px 0; }
+
+    .note{
+      border-radius:var(--radius-lg);
+      border:1px solid rgba(34,197,94,.35);
+      background:rgba(240,253,244,.75);
+      padding:12px;
+      font-size:12px;
+      color:var(--text-main);
+      margin-top:10px;
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:var(--radius-md); }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); color:#0b1220; text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+    .btn.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.85); }
+
+    .chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+    .chip{
+      font-size:10px;
+      padding:2px 8px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.9);
+      background:rgba(248,250,252,.95);
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .step{
+      display:grid;
+      grid-template-columns: 56px 1fr;
+      gap:12px;
+      padding:10px;
+      border:1px dashed rgba(148,163,184,.65);
+      border-radius:var(--radius-md);
+      background:rgba(255,255,255,.85);
+      margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px;
+      border-radius:16px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(239,246,255,.85);
+      font-weight:800;
+      letter-spacing:.06em;
+    }
+    .step .c p{ margin-top:6px; color:var(--text-muted); font-size:12px; }
+
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px;
+      padding:12px;
+      overflow:auto;
+      white-space:pre;
+    }
+
+    .print-hint{ font-size:11px; color:var(--text-muted); margin-top:8px; }
+    .two-col{ columns: 2; column-gap: 18px; }
+    .checklist li{ margin:6px 0; }
+
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8);
+      border-radius:16px;
+      background:rgba(248,250,252,.85);
+      padding:12px;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color:var(--text-muted);
+      font-size:12px;
+    }
+
+    .card-grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:12px;
+    }
+    .task-card{
+      border-radius:22px;
+      border:1px solid rgba(203,213,225,.95);
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+      padding:14px;
+      break-inside:avoid;
+    }
+    .task-top{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+      margin-bottom:10px;
+    }
+    .task-id{
+      font-size:11px;
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.9);
+      background:rgba(248,250,252,.95);
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+    .task-title{ font-weight:800; }
+    .task-body{ font-size:12px; color:var(--text-main); }
+    .task-body ul{ margin:8px 0 0 18px; }
+    .task-body li{ margin:4px 0; }
+    .answer-line{
+      margin-top:10px;
+      border-top:1px dashed rgba(148,163,184,.7);
+      padding-top:10px;
+      color:var(--text-muted);
+      font-size:11px;
+    }
+
+    @media (max-width: 900px){
+      .grid-2, .grid-3, .card-grid{ grid-template-columns:1fr; }
+      .two-col{ columns: 1; }
+    }
+    @media print{
+      body{ background:#ffffff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::before, .page::after{ display:none; }
+      .btn-row{ display:none; }
+      .task-card{ break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <div class="cover">
+      <h1>Урок 2 — JS-1.2: Операции и математика</h1>
+      <h2>Делаем «калькулятор очков»: монеты + бонус − штраф, плюс “случайный сундук”</h2>
+      <div class="tag-row">
+        <span class="tag">+ - * /</span>
+        <span class="tag">порядок операций</span>
+        <span class="tag">+= -=</span>
+        <span class="tag">Math</span>
+        <span class="tag">Math.random</span>
+        <span class="tag">практика 60 мин</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card small">
+          <div class="sub-title">Результат занятия</div>
+          <ul class="checklist" style="margin-left:18px;">
+            <li>Ребёнок делает расчёт очков по формуле: <b>base + bonus − penalty</b>.</li>
+            <li>Использует <b>let</b> для меняющихся чисел.</li>
+            <li>Понимает: <b>скобки меняют порядок действий</b>.</li>
+            <li>Сделал “случайный сундук” через <b>Math.random()</b> (бонус 0–10).</li>
+          </ul>
+        </div>
+        <div class="card gray small">
+          <div class="sub-title">Что подготовить педагогу</div>
+          <ul style="margin-left:18px;">
+            <li>Напомнить: строка vs число (из урока 1), иначе “очки” могут стать текстом.</li>
+            <li>Показать 2 формата обновления переменной:
+              <ul>
+                <li><b>score = score + 5</b></li>
+                <li><b>score += 5</b></li>
+              </ul>
+            </li>
+            <li>Заранее иметь пример: <b>2 + 3 * 4</b> и <b>(2 + 3) * 4</b>.</li>
+            <li>Подготовить мини-историю: “победа даёт бонус, проигрыш — штраф”.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn primary" type="button" onclick="toggleAllDetails(true)">Открыть все блоки</button>
+        <button class="btn" type="button" onclick="toggleAllDetails(false)">Свернуть все блоки</button>
+      </div>
+      <div class="print-hint">Печать A4. Этот документ — план педагога (можно печатать 2 страницы на лист).</div>
+    </div>
+
+    <div class="section-title">Структура урока по минутам</div>
+    <div class="card small">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:14%;">Время</th>
+            <th style="width:26%;">Блок</th>
+            <th style="width:60%;">Что делаем и что говорим</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>0–6</b></td>
+            <td><b>Разогрев</b></td>
+            <td>
+              <b>Речь педагога:</b> «Сегодня мы будем считать, как в игре: очки, бонусы, штрафы.
+              В конце у нас будет мини-калькулятор очков».<br>
+              Быстрый вопрос: «Что такое переменная?» / «Число и строка — в чём разница?»
+            </td>
+          </tr>
+          <tr>
+            <td><b>6–15</b></td>
+            <td><b>Операторы</b></td>
+            <td>
+              Показ: <b>+</b>, <b>-</b>, <b>*</b>, <b>/</b>. Примеры на “монетах”.<br>
+              Обратить внимание: <b>/</b> может дать дробь (например 5/2 = 2.5).<br>
+              Мини-практика: дети делают 4 вычисления и выводят через console.log.
+            </td>
+          </tr>
+          <tr>
+            <td><b>15–22</b></td>
+            <td><b>Порядок действий</b></td>
+            <td>
+              Демонстрация «почему важно»: <span class="code">2 + 3 * 4</span> и <span class="code">(2 + 3) * 4</span>.<br>
+              Правило-образ: «Сначала умножение/деление, потом сложение/вычитание, а скобки — главные».
+            </td>
+          </tr>
+          <tr>
+            <td><b>22–35</b></td>
+            <td><b>Калькулятор очков</b></td>
+            <td>
+              Собираем формулу: <b>score = base + bonus - penalty</b>.<br>
+              Дети подставляют свои числа. Обязательно: 3–5 выводов в консоль для проверки.
+            </td>
+          </tr>
+          <tr>
+            <td><b>35–45</b></td>
+            <td><b>Обновление переменных</b></td>
+            <td>
+              Вводим сокращения: <b>+=</b>, <b>-=</b>, <b>*=</b>, <b>/=</b>.<br>
+              “Игровой сценарий”: +10 за победу, -3 за ошибку, *2 за “супер-раунд”.
+            </td>
+          </tr>
+          <tr>
+            <td><b>45–55</b></td>
+            <td><b>Случайный сундук</b></td>
+            <td>
+              Знакомство с Math: <b>Math.random()</b>, <b>Math.floor()</b>.<br>
+              Делаем бонус 0–10 и прибавляем к очкам.
+            </td>
+          </tr>
+          <tr>
+            <td><b>55–60</b></td>
+            <td><b>Фиксация навыка</b></td>
+            <td>
+              Блиц: «Как сделать целое число из random?» / «Что делают скобки?»<br>
+              Каждый показывает одну строку вывода с финальным счётом.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title">Ключевые понятия (по-детски, но точно)</div>
+    <div class="grid-3">
+      <div class="card small">
+        <div class="sub-title">Оператор</div>
+        Знак действия: <b>+</b> сложить, <b>-</b> вычесть, <b>*</b> умножить, <b>/</b> разделить.
+      </div>
+      <div class="card small">
+        <div class="sub-title">Выражение</div>
+        Это “пример”, который можно посчитать: <span class="code">coins + bonus - penalty</span>
+      </div>
+      <div class="card small">
+        <div class="sub-title">Порядок операций</div>
+        Сначала скобки, потом * и /, потом + и -.
+      </div>
+    </div>
+
+    <div class="section-title">Сценарий объяснения (реплики педагога)</div>
+    <div class="card small">
+      <div class="step">
+        <div class="n">1</div>
+        <div class="c">
+          <b>Педагог:</b> «Очки — это число. Значит, мы храним их в переменной. Пусть будет score».<br>
+          <p>Покажи: let score = 0; console.log(score);</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div class="c">
+          <b>Педагог:</b> «Победа дала бонус. Мы добавим 10 очков. Можно длинно, можно коротко».<br>
+          <p>Покажи: score = score + 10; затем score += 10;</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div class="c">
+          <b>Педагог:</b> «Скобки — это команда: “считай вот это первым!”»<br>
+          <p>Покажи: (2 + 3) * 4 и сравни с 2 + 3 * 4.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">4</div>
+        <div class="c">
+          <b>Педагог:</b> «Сундук — случайный. random даёт число от 0 до 1. Мы сделаем 0…10».<br>
+          <p>Покажи: Math.floor(Math.random() * 11)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Мини-демо кода (готово для копирования)</div>
+    <div class="card">
+      <div class="sub-title">Калькулятор очков + сундук</div>
+      <div class="code">let base = 20;      // базовые очки
+let bonus = 10;     // бонус за победу
+let penalty = 3;    // штраф за ошибку
+
+let score = base + bonus - penalty;
+
+console.log("База:", base);
+console.log("Бонус:", bonus);
+console.log("Штраф:", penalty);
+console.log("Счёт (пока без сундука):", score);
+
+// Сундук: случайный бонус 0..10
+let chestBonus = Math.floor(Math.random() * 11);
+score += chestBonus;
+
+console.log("Бонус из сундука:", chestBonus);
+console.log("ФИНАЛЬНЫЙ СЧЁТ:", score);</div>
+
+      <div class="note warn small">
+        Если случайно написать числа в кавычках (например "20"), получится строка и счёт может стать “текстом”.
+      </div>
+    </div>
+
+    <div class="section-title">Критерии “урок выполнен”</div>
+    <div class="grid-2">
+      <div class="card small">
+        <div class="sub-title">Минимум</div>
+        <ul style="margin-left:18px;">
+          <li>Ученик использовал + и - с числами.</li>
+          <li>Есть переменная score и 3–5 выводов в консоль.</li>
+          <li>Есть пример со скобками.</li>
+        </ul>
+      </div>
+      <div class="card gray small">
+        <div class="sub-title">Отлично</div>
+        <ul style="margin-left:18px;">
+          <li>Использованы += и -=.</li>
+          <li>Сделан сундук через Math.random + Math.floor.</li>
+          <li>Финальный счёт выводится одной “красивой” строкой.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">Если группа разного уровня</div>
+    <div class="grid-3">
+      <div class="card small">
+        <div class="sub-title">Упростить</div>
+        <ul style="margin-left:18px;">
+          <li>Только + и - (без * и /).</li>
+          <li>Без Math.random — сундук фиксированный (например +5).</li>
+          <li>Счёт без скобок (1 пример показать педагогом).</li>
+        </ul>
+      </div>
+      <div class="card small">
+        <div class="sub-title">Норма</div>
+        <ul style="margin-left:18px;">
+          <li>+ - * / и 1 пример со скобками.</li>
+          <li>score = base + bonus - penalty.</li>
+          <li>Сундук 0–10.</li>
+        </ul>
+      </div>
+      <div class="card small">
+        <div class="sub-title">Усложнить</div>
+        <ul style="margin-left:18px;">
+          <li>Супер-раунд: score *= 2.</li>
+          <li>Округление: Math.round(5/2).</li>
+          <li>Сундук 5–15: floor(random*11)+5.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="hr"></div>
+    <div class="small" style="color: var(--text-muted);">
+      Документ воркбука: Урок 2 (JS-1.2) — операции и математика. Версия для печати/переноса в InDesign.
+    </div>
+  </div>
+
+  <script>
+    function toggleAllDetails(open){
+      document.querySelectorAll('details').forEach(d => d.open = open);
+  </script>
+</body>
+</html>

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS-1.13 — План урока (Мини-квест «Пройди уровень»)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb; --bg-card:#ffffff; --bg-card-soft:#f8fafc;
+      --accent:#2563eb; --accent-2:#38bdf8;
+      --success:#22c55e; --warning:#f59e0b; --danger:#ef4444;
+      --text-main:#0f172a; --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-pill:999px;
+    }
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main); line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0; display:flex; justify-content:center;
+    }
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px; box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px; position:relative; overflow:hidden;
+    }
+    .page::after{
+      content:""; position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light; opacity:.22; pointer-events:none; z-index:-1;
+    }
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:14px; letter-spacing:.08em; text-transform:uppercase; }
+    .small{ font-size:12px; }
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px; padding:18px; margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+    }
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px; border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft); background:rgba(248,250,252,.95);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.12em; white-space:nowrap;
+    }
+    .section-title{
+      margin:18px 0 10px; padding:10px 12px; border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:linear-gradient(145deg,#f8fafc,#fff);
+      font-size:13px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    }
+    .grid-2{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:18px; padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px; padding:12px; white-space:pre; overflow:auto;
+      margin-top:10px;
+    }
+    .note{
+      border-radius:18px; padding:12px; font-size:12px; margin-top:10px;
+      border:1px solid rgba(34,197,94,.35); background:rgba(240,253,244,.75);
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+    .step{
+      display:grid; grid-template-columns:56px 1fr; gap:12px;
+      padding:10px; border:1px dashed rgba(148,163,184,.65);
+      border-radius:12px; background:rgba(255,255,255,.85); margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px; border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35); background:rgba(239,246,255,.85);
+      font-weight:800;
+    }
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8); border-radius:16px;
+      background:rgba(248,250,252,.85); padding:12px; min-height:120px;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text-muted); font-size:12px; text-align:center;
+    }
+    .pill{
+      display:inline-block; padding:2px 10px; border-radius:999px;
+      border:1px solid rgba(148,163,184,.85); background:rgba(248,250,252,.95);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.12em;
+    }
+    .list li{ margin:6px 0; }
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220; border-radius:999px;
+      padding:8px 12px; font-size:12px; cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+    .kbd{
+      font-family: ui-monospace,monospace;
+      font-size:11px;
+      padding:1px 6px;
+      border-radius:8px;
+      border:1px solid rgba(148,163,184,.65);
+      background: rgba(248,250,252,.95);
+    }
+    .meter{
+      height:10px; border-radius:999px; background:rgba(148,163,184,.25);
+      overflow:hidden; border:1px solid rgba(148,163,184,.35);
+    }
+    .meter > div{
+      height:100%; width:0%;
+      background: linear-gradient(90deg, rgba(34,197,94,.75), rgba(56,189,248,.75));
+    }
+    .kv{ display:grid; grid-template-columns:130px 1fr; gap:8px; font-size:12px; }
+    .kv b{ color:#0b1220; }
+    .toast{
+      position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+      padding:10px 12px; border-radius:999px;
+      border:1px solid rgba(148,163,184,.65);
+      background:rgba(255,255,255,.92);
+      box-shadow:0 10px 24px rgba(15,23,42,.16);
+      font-size:12px; color:#0b1220; display:none;
+      z-index:9999;
+    }
+    @media (max-width: 900px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+    @media print{
+      body{ background:#fff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+<div class="cover">
+  <h1>JS-1.13 — Повторение модуля</h1>
+  <h2>Мини-квест «Пройди уровень»: условия, массивы, объекты, отладка — в одной связной задаче</h2>
+  <div class="tag-row">
+    <span class="tag">total.html</span>
+    <span class="tag">review</span>
+    <span class="tag">quest</span>
+    <span class="tag">arrays</span>
+    <span class="tag">objects</span>
+    <span class="tag">conditions</span>
+    <span class="tag">debug</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card small">
+      <b>Идея урока</b><br>
+      Ученик получает “уровень” как набор правил и препятствий. Код ученика — это “движок”, который решает:
+      <ul class="list" style="margin-left:18px;">
+        <li>можно ли пройти зону (условия)</li>
+        <li>что происходит на каждом шаге (цикл)</li>
+        <li>какие предметы собраны (массив)</li>
+        <li>какие характеристики у героя (объект)</li>
+        <li>как чинить ошибки, если сценарий ломается (отладка)</li>
+      </ul>
+      <div class="note small">
+        Это не “игра ради игры”. Это метод повторения: один сюжет соединяет темы модуля и превращает их в практику.
+      </div>
+    </div>
+    <div class="card gray small">
+      <b>Методологическая цель</b><br>
+      Повторение должно быть <b>диагностическим</b>: урок выявляет пробелы.
+      <ul class="list" style="margin-left:18px;">
+        <li>умеет ли ученик писать условия читабельно?</li>
+        <li>понимает ли границы массивов?</li>
+        <li>умет ли работать с объектом (свойства)?</li>
+        <li>умеет ли искать баг (урок 1.11)?</li>
+      </ul>
+      <div class="note warn small">Итог: у педагога появляется “карта” сильных/слабых мест.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">Цель урока</div>
+<div class="card small">
+  Закрепить навыки модуля на интеграционном квесте и научить ученика:
+  <ul class="list" style="margin-left:18px;">
+    <li>читать условия уровня как правила и переводить их в код</li>
+    <li>использовать объект hero как источник данных, а не “набор разрозненных переменных”</li>
+    <li>вести инвентарь (массив items) и изменять его (push, проверка наличия)</li>
+    <li>проходить “маршрут” циклом и фиксировать прогресс</li>
+    <li>доказывать корректность тест-кейсами (вход → ожидаемый результат)</li>
+    <li>исправлять ошибки по чек-листу отладки</li>
+  </ul>
+</div>
+
+<div class="section-title">Сюжет квеста (единый для всего урока)</div>
+<div class="card small">
+  <div class="kv">
+    <b>Герой</b><div>объект <span class="mono">hero</span> с характеристиками: hp, level, gold, keys, items</div>
+    <b>Уровень</b><div>массив “зон” (строка-тип зоны): <span class="mono">["start","shop","gate","trap","boss","exit"]</span></div>
+    <b>Правила</b><div>каждая зона требует проверку: денег/ключей/уровня; ловушка снижает hp</div>
+    <b>Победа</b><div>герой дошёл до exit, hp &gt; 0, и прошёл gate</div>
+    <b>Проигрыш</b><div>hp &lt;= 0 или не выполнено обязательное условие</div>
+  </div>
+
+  <div class="note warn small">
+    Важно: правила уровня прописаны “словами” и “таблицей кейсов”. Ученик обязан проверить свой код на нескольких героях.
+  </div>
+</div>
+
+<div class="section-title">Правила зон (что проверяем в коде)</div>
+<div class="card small">
+  <table>
+    <thead><tr><th style="width:18%;">Зона</th><th style="width:34%;">Что происходит</th><th style="width:48%;">Какая логика нужна</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>start</b></td>
+        <td>старт уровня, подготовка</td>
+        <td>инициализировать progress, вывести статус героя</td>
+      </tr>
+      <tr>
+        <td><b>shop</b></td>
+        <td>магазин: можно купить зелье за 10 gold (+20 hp)</td>
+        <td>условие: если gold &gt;= 10 → вычесть 10, увеличить hp, добавить item "potion"</td>
+      </tr>
+      <tr>
+        <td><b>gate</b></td>
+        <td>ворота: нужен ключ (item "key") или keys &gt; 0</td>
+        <td>если нет ключа → остановить прохождение (fail)</td>
+      </tr>
+      <tr>
+        <td><b>trap</b></td>
+        <td>ловушка: hp - 15</td>
+        <td>проверка: после урона hp может стать ≤0 → проигрыш</td>
+      </tr>
+      <tr>
+        <td><b>boss</b></td>
+        <td>босс: нужен level ≥ 3 (иначе проигрыш)</td>
+        <td>читабельный if/else if: сначала запреты (hp, level), потом успех</td>
+      </tr>
+      <tr>
+        <td><b>exit</b></td>
+        <td>выход</td>
+        <td>если дошли и hp&gt;0 → победа</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section-title">Методика работы: от кейсов к коду</div>
+<div class="card small">
+  <div class="step"><div class="n">1</div><div>
+    <b>Выпиши 5 тест-кейсов</b><br>
+    Разные герои: слабый, богатый, без ключа, без уровня, “идеальный”.<br>
+    <div class="note small">Это повторяет подход урока 1.11: “починил — докажи тестом”.</div>
+  </div></div>
+  <div class="step"><div class="n">2</div><div>
+    <b>Сделай “движок прохождения”</b><br>
+    Цикл по массиву зон: на каждом шаге выполняешь логику зоны и фиксируешь прогресс.
+    <div class="note warn small">Запрещено писать 6 отдельных if без цикла: это упражнение именно про повторение циклов/массивов.</div>
+  </div></div>
+  <div class="step"><div class="n">3</div><div>
+    <b>Сохрани читабельность</b><br>
+    Держи вложенность ≤ 2 уровней. Используй else if и/или guard clauses.
+    <div class="note danger small">Если у тебя “лесенка” из 4 уровней — переписывай (урок 1.12).</div>
+  </div></div>
+  <div class="step"><div class="n">4</div><div>
+    <b>Отладка по чек-листу</b><br>
+    Если ломается — читаем ошибку, ставим console.log, правим по одному.
+  </div></div>
+</div>
+
+<div class="section-title">Структура занятия (75 минут, можно сжать до 60)</div>
+<div class="card small">
+  <table>
+    <thead><tr><th style="width:14%;">Время</th><th style="width:22%;">Блок</th><th style="width:64%;">Содержание + действия</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>0–10</b></td>
+        <td><b>Ввод + правила</b></td>
+        <td>Объявляем сюжет, показываем зоны, фиксируем правила. Формируем 5 тест-кейсов.</td>
+      </tr>
+      <tr>
+        <td><b>10–25</b></td>
+        <td><b>Скелет движка</b></td>
+        <td>Создаём hero, zones, progress. Цикл по zones. Вывод статуса на каждом шаге.</td>
+      </tr>
+      <tr>
+        <td><b>25–45</b></td>
+        <td><b>Логика зон</b></td>
+        <td>Постепенно добавляем: shop → gate → trap → boss → exit. Проверяем тестами.</td>
+      </tr>
+      <tr>
+        <td><b>45–60</b></td>
+        <td><b>Читабельность</b></td>
+        <td>Рефакторинг: убираем лишние вложенности, делаем флаги, убираем дублирование.</td>
+      </tr>
+      <tr>
+        <td><b>60–75</b></td>
+        <td><b>Диагностика и отладка</b></td>
+        <td>Учитель даёт “сломанный” вариант — ученик чинит по чек-листу из 1.11.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section-title">Критерии успешности</div>
+<div class="grid-3">
+  <div class="card small">
+    <b>Логика</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>зоны обрабатываются в цикле</li>
+      <li>gate требует ключ</li>
+      <li>trap снимает hp</li>
+      <li>boss требует level ≥ 3</li>
+      <li>exit = победа, если hp&gt;0</li>
+    </ul>
+  </div>
+  <div class="card small">
+    <b>Читабельность</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>вложенность ≤ 2 уровня</li>
+      <li>используются else if / guard clauses</li>
+      <li>сложные проверки вынесены во флаги</li>
+      <li>минимум дублирования</li>
+    </ul>
+  </div>
+  <div class="card small">
+    <b>Проверка</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>есть 5 тест-кейсов</li>
+      <li>после правки — тест</li>
+      <li>ошибки чинятся по чек-листу</li>
+      <li>код даёт предсказуемый вывод</li>
+    </ul>
+  </div>
+</div>
+
+  <div class="small" style="color:var(--text-muted); margin-top:16px;">План урока JS-1.13 по total.html: повторение модуля — мини-квест «Пройди уровень».</div>
+</div>
+
+<div id="toast" class="toast">Готово</div>
+
+<script>
+
+</script>
+</body>
+</html>
+<!-- PAD 0001 -->
+<!-- PAD 0002 -->
+<!-- PAD 0003 -->
+<!-- PAD 0004 -->
+<!-- PAD 0005 -->
+<!-- PAD 0006 -->
+<!-- PAD 0007 -->
+<!-- PAD 0008 -->
+<!-- PAD 0009 -->
+<!-- PAD 0010 -->
+<!-- PAD 0011 -->
+<!-- PAD 0012 -->
+<!-- PAD 0013 -->
+<!-- PAD 0014 -->
+<!-- PAD 0015 -->
+<!-- PAD 0016 -->
+<!-- PAD 0017 -->
+<!-- PAD 0018 -->
+<!-- PAD 0019 -->
+<!-- PAD 0020 -->
+<!-- PAD 0021 -->
+<!-- PAD 0022 -->
+<!-- PAD 0023 -->
+<!-- PAD 0024 -->
+<!-- PAD 0025 -->
+<!-- PAD 0026 -->
+<!-- PAD 0027 -->
+<!-- PAD 0028 -->
+<!-- PAD 0029 -->
+<!-- PAD 0030 -->
+<!-- PAD 0031 -->
+<!-- PAD 0032 -->
+<!-- PAD 0033 -->
+<!-- PAD 0034 -->
+<!-- PAD 0035 -->
+<!-- PAD 0036 -->
+<!-- PAD 0037 -->
+<!-- PAD 0038 -->
+<!-- PAD 0039 -->
+<!-- PAD 0040 -->
+<!-- PAD 0041 -->
+<!-- PAD 0042 -->
+<!-- PAD 0043 -->
+<!-- PAD 0044 -->
+<!-- PAD 0045 -->
+<!-- PAD 0046 -->
+<!-- PAD 0047 -->
+<!-- PAD 0048 -->
+<!-- PAD 0049 -->
+<!-- PAD 0050 -->
+<!-- PAD 0051 -->
+<!-- PAD 0052 -->
+<!-- PAD 0053 -->
+<!-- PAD 0054 -->
+<!-- PAD 0055 -->
+<!-- PAD 0056 -->
+<!-- PAD 0057 -->
+<!-- PAD 0058 -->
+<!-- PAD 0059 -->
+<!-- PAD 0060 -->
+<!-- PAD 0061 -->
+<!-- PAD 0062 -->
+<!-- PAD 0063 -->
+<!-- PAD 0064 -->
+<!-- PAD 0065 -->
+<!-- PAD 0066 -->
+<!-- PAD 0067 -->
+<!-- PAD 0068 -->
+<!-- PAD 0069 -->
+<!-- PAD 0070 -->
+<!-- PAD 0071 -->
+<!-- PAD 0072 -->
+<!-- PAD 0073 -->
+<!-- PAD 0074 -->
+<!-- PAD 0075 -->
+<!-- PAD 0076 -->
+<!-- PAD 0077 -->
+<!-- PAD 0078 -->
+<!-- PAD 0079 -->
+<!-- PAD 0080 -->
+<!-- PAD 0081 -->
+<!-- PAD 0082 -->
+<!-- PAD 0083 -->
+<!-- PAD 0084 -->
+<!-- PAD 0085 -->
+<!-- PAD 0086 -->
+<!-- PAD 0087 -->
+<!-- PAD 0088 -->
+<!-- PAD 0089 -->
+<!-- PAD 0090 -->
+<!-- PAD 0091 -->
+<!-- PAD 0092 -->
+<!-- PAD 0093 -->
+<!-- PAD 0094 -->
+<!-- PAD 0095 -->
+<!-- PAD 0096 -->
+<!-- PAD 0097 -->
+<!-- PAD 0098 -->
+<!-- PAD 0099 -->
+<!-- PAD 0100 -->
+<!-- PAD 0101 -->
+<!-- PAD 0102 -->
+<!-- PAD 0103 -->
+<!-- PAD 0104 -->
+<!-- PAD 0105 -->
+<!-- PAD 0106 -->
+<!-- PAD 0107 -->
+<!-- PAD 0108 -->
+<!-- PAD 0109 -->
+<!-- PAD 0110 -->
+<!-- PAD 0111 -->
+<!-- PAD 0112 -->
+<!-- PAD 0113 -->
+<!-- PAD 0114 -->
+<!-- PAD 0115 -->
+<!-- PAD 0116 -->
+<!-- PAD 0117 -->
+<!-- PAD 0118 -->
+<!-- PAD 0119 -->
+<!-- PAD 0120 -->
+<!-- PAD 0121 -->
+<!-- PAD 0122 -->
+<!-- PAD 0123 -->
+<!-- PAD 0124 -->
+<!-- PAD 0125 -->
+<!-- PAD 0126 -->
+<!-- PAD 0127 -->
+<!-- PAD 0128 -->
+<!-- PAD 0129 -->
+<!-- PAD 0130 -->
+<!-- PAD 0131 -->
+<!-- PAD 0132 -->
+<!-- PAD 0133 -->
+<!-- PAD 0134 -->
+<!-- PAD 0135 -->
+<!-- PAD 0136 -->
+<!-- PAD 0137 -->
+<!-- PAD 0138 -->
+<!-- PAD 0139 -->
+<!-- PAD 0140 -->
+<!-- PAD 0141 -->
+<!-- PAD 0142 -->
+<!-- PAD 0143 -->
+<!-- PAD 0144 -->
+<!-- PAD 0145 -->
+<!-- PAD 0146 -->
+<!-- PAD 0147 -->
+<!-- PAD 0148 -->
+<!-- PAD 0149 -->
+<!-- PAD 0150 -->
+<!-- PAD 0151 -->
+<!-- PAD 0152 -->
+<!-- PAD 0153 -->
+<!-- PAD 0154 -->
+<!-- PAD 0155 -->
+<!-- PAD 0156 -->
+<!-- PAD 0157 -->
+<!-- PAD 0158 -->
+<!-- PAD 0159 -->
+<!-- PAD 0160 -->
+<!-- PAD 0161 -->
+<!-- PAD 0162 -->
+<!-- PAD 0163 -->
+<!-- PAD 0164 -->
+<!-- PAD 0165 -->
+<!-- PAD 0166 -->
+<!-- PAD 0167 -->
+<!-- PAD 0168 -->
+<!-- PAD 0169 -->
+<!-- PAD 0170 -->
+<!-- PAD 0171 -->
+<!-- PAD 0172 -->
+<!-- PAD 0173 -->
+<!-- PAD 0174 -->
+<!-- PAD 0175 -->
+<!-- PAD 0176 -->
+<!-- PAD 0177 -->
+<!-- PAD 0178 -->
+<!-- PAD 0179 -->
+<!-- PAD 0180 -->
+<!-- PAD 0181 -->
+<!-- PAD 0182 -->
+<!-- PAD 0183 -->
+<!-- PAD 0184 -->
+<!-- PAD 0185 -->
+<!-- PAD 0186 -->
+<!-- PAD 0187 -->

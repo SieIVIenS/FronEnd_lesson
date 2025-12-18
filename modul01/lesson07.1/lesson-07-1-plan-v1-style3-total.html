@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 7.1 — План урока (База по массивам)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb; --bg-card:#ffffff; --bg-card-soft:#f8fafc;
+      --accent:#2563eb; --accent-2:#38bdf8;
+      --success:#22c55e; --warning:#f59e0b; --danger:#ef4444;
+      --text-main:#0f172a; --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-pill:999px;
+    }
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main); line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0; display:flex; justify-content:center;
+    }
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px; box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px; position:relative; overflow:hidden;
+    }
+    .page::after{
+      content:""; position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light; opacity:.22; pointer-events:none; z-index:-1;
+    }
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:14px; letter-spacing:.08em; text-transform:uppercase; }
+    .small{ font-size:12px; }
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px; padding:18px; margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+    }
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px; border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft); background:rgba(248,250,252,.95);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.12em; white-space:nowrap;
+    }
+    .section-title{
+      margin:18px 0 10px; padding:10px 12px; border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:linear-gradient(145deg,#f8fafc,#fff);
+      font-size:13px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    }
+    .grid-2{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:18px; padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px; padding:12px; white-space:pre; overflow:auto;
+      margin-top:10px;
+    }
+    .note{
+      border-radius:18px; padding:12px; font-size:12px; margin-top:10px;
+      border:1px solid rgba(34,197,94,.35); background:rgba(240,253,244,.75);
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+    .step{
+      display:grid; grid-template-columns:56px 1fr; gap:12px;
+      padding:10px; border:1px dashed rgba(148,163,184,.65);
+      border-radius:12px; background:rgba(255,255,255,.85); margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px; border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35); background:rgba(239,246,255,.85);
+      font-weight:800;
+    }
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8); border-radius:16px;
+      background:rgba(248,250,252,.85); padding:12px; min-height:120px;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text-muted); font-size:12px; text-align:center;
+    }
+    .pill{
+      display:inline-block; padding:2px 10px; border-radius:999px;
+      border:1px solid rgba(148,163,184,.85); background:rgba(248,250,252,.95);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.12em;
+    }
+    .list li{ margin:6px 0; }
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220; border-radius:999px;
+      padding:8px 12px; font-size:12px; cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+    @media (max-width: 900px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+    @media print{
+      body{ background:#fff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+<div class="cover">
+  <h1>Урок 7.1 — База по массивам</h1>
+  <h2>Массив как «контейнер» значений: индексы, длина, чтение/запись, типовые ошибки</h2>
+  <div class="tag-row">
+    <span class="tag">total.html</span>
+    <span class="tag">arrays basics</span>
+    <span class="tag">index</span>
+    <span class="tag">length</span>
+    <span class="tag">read/write</span>
+    <span class="tag">без методов</span>
+  </div>
+  <div class="grid-2">
+    <div class="card small">
+      <b>Зачем отдельный урок 7.1</b><br>
+      В total.html дальше начинаются методы массива (push/pop/shift/unshift и т.д.).
+      Чтобы методы не превратились в «магические слова», мы сначала фиксируем базу:
+      <b>что такое массив, как работает индекс, что такое длина, как читать/менять элементы</b>.
+      <div class="note small">
+        Методическая логика: <b>сначала модель (контейнер + адреса)</b>, затем <b>действия (методы)</b>.
+        Это снимает типичную проблему: дети копируют push(), но не понимают, что меняется внутри.
+      </div>
+    </div>
+    <div class="card gray small">
+      <b>Предварительные знания</b>
+      <ul class="list" style="margin-left:18px;">
+        <li>переменная (let/const)</li>
+        <li>строки/числа</li>
+        <li>функции (урок 7)</li>
+        <li>простые условия (если уже были — ок; если нет — не нужно)</li>
+      </ul>
+      <div class="note warn small">
+        На 7.1 не уходим в циклы «глубоко». Если цикл ещё не проходили — можно обойтись ручными обращениями по индексам.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">Методический смысл урока</div>
+<div class="card small">
+  <b>Массив</b> — это способ хранить несколько значений под одним именем, но с «адресами» (индексами).
+  Важно сформировать у ребёнка 3 «несдвигаемых» опоры:
+  <ul class="list" style="margin-left:18px;">
+    <li><b>Индекс начинается с 0</b> (первый элемент — [0])</li>
+    <li><b>length = количество элементов</b>, но последний индекс = length - 1</li>
+    <li><b>Чтение</b>: arr[i] → значение, <b>запись</b>: arr[i] = новоеЗначение</li>
+  </ul>
+  <div class="note small">
+    Мы вводим массив не как «список», а как <b>структуру данных с адресацией</b>.
+    Это потом переносится на объекты, DOM-коллекции, списки игроков, инвентарь, историю действий.
+  </div>
+</div>
+
+<div class="section-title">Результаты урока</div>
+<div class="grid-3">
+  <div class="card small">
+    <b>Понимание</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>что такое массив</li>
+      <li>что такое индекс</li>
+      <li>почему первый индекс 0</li>
+      <li>что такое length</li>
+    </ul>
+  </div>
+  <div class="card small">
+    <b>Навыки</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>создать массив</li>
+      <li>прочитать элемент по индексу</li>
+      <li>изменить элемент по индексу</li>
+      <li>узнать длину массива</li>
+    </ul>
+  </div>
+  <div class="card small">
+    <b>Поведенческий результат</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>перед запуском прогнозирует результат</li>
+      <li>ищет «где индекс» в ошибке</li>
+      <li>перестает путать индекс и значение</li>
+    </ul>
+  </div>
+</div>
+
+<div class="section-title">Структура занятия 60 минут</div>
+<div class="card small">
+  <table>
+    <thead>
+      <tr><th style="width:14%;">Время</th><th style="width:22%;">Блок</th><th style="width:64%;">Содержание + речь педагога</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>0–6</b></td>
+        <td><b>Вход (крючок)</b></td>
+        <td>
+          Жизненный пример: «у нас есть 5 имён игроков — хранить 5 переменных неудобно».
+          <br><b>Педагог:</b> «Сегодня мы научимся хранить много значений под одним именем — как коробка с отделениями».
+        </td>
+      </tr>
+      <tr>
+        <td><b>6–14</b></td>
+        <td><b>Модель «коробка»</b></td>
+        <td>
+          Рисуем коробку с отделениями 0,1,2,3…
+          <br><b>Педагог:</b> «Индекс — это адрес отделения. Мы не ищем “по имени”, мы достаём “по адресу”».
+        </td>
+      </tr>
+      <tr>
+        <td><b>14–24</b></td>
+        <td><b>Создание массива</b></td>
+        <td>
+          const players = ["Кеша","Иннокентий","Марианна"];
+          <br>Обсуждаем: что внутри? строки.
+          <br>Принцип: массив может хранить разное, но в учебных задачах держим один тип.
+        </td>
+      </tr>
+      <tr>
+        <td><b>24–34</b></td>
+        <td><b>Индексы</b></td>
+        <td>
+          Чтение players[0], players[1].
+          <br><b>Педагог:</b> «[0] — первый. Это правило компьютера. Мы его принимаем и используем».
+        </td>
+      </tr>
+      <tr>
+        <td><b>34–44</b></td>
+        <td><b>length</b></td>
+        <td>
+          players.length → количество элементов.
+          <br><b>Педагог:</b> «Последний индекс — это length - 1. Запомните как формулу».
+        </td>
+      </tr>
+      <tr>
+        <td><b>44–54</b></td>
+        <td><b>Запись по индексу</b></td>
+        <td>
+          players[1] = "Юра"; проверить в консоли.
+          <br>Разбираем разницу: поменяли элемент, длина не изменилась.
+        </td>
+      </tr>
+      <tr>
+        <td><b>54–60</b></td>
+        <td><b>Фиксация</b></td>
+        <td>
+          Каждый ученик проговаривает 3 правила (0-индекс, length, length-1).
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section-title">Речь педагога (читать дословно)</div>
+<div class="card small">
+  <div class="step"><div class="n">A</div><div>
+    «Представьте, что у нас 8 имён игроков. Если мы сделаем 8 переменных — мы утонем.
+    Массив — это один контейнер, в котором лежит много значений».
+    <div class="note small">Цель реплики: мотивация через проблему «много переменных».</div>
+  </div></div>
+  <div class="step"><div class="n">B</div><div>
+    «У контейнера есть отделения. У отделений есть номера. Номер — это индекс.
+    Компьютер считает с нуля. Поэтому первое отделение — [0]».
+    <div class="note warn small">Важно не спорить, а принять правило и закрепить через 5–7 примеров.</div>
+  </div></div>
+  <div class="step"><div class="n">C</div><div>
+    «length — это сколько всего элементов. Но последний индекс — не length, а length - 1.
+    Это потому что индексы начинаются с нуля».
+    <div class="note small">Педагог просит детей повторить вслух формулу: «последний = length - 1».</div>
+  </div></div>
+</div>
+
+<div class="section-title">Демонстрация (код педагога + разбор)</div>
+<div class="grid-2">
+  <div class="card small">
+    <b>Код</b>
+    <div class="code">const players = ["Кеша", "Иннокентий", "Марианна"];
+
+console.log(players);          // весь массив
+console.log(players[0]);       // первый элемент
+console.log(players[2]);       // третий элемент
+
+console.log(players.length);   // сколько элементов
+console.log(players[players.length - 1]); // последний элемент</div>
+    <div class="note small">Здесь важно проговорить: players[players.length - 1] — универсально, работает при любой длине.</div>
+  </div>
+  <div class="card small">
+    <b>Вопросы педагога на понимание</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>Сколько элементов в массиве?</li>
+      <li>Какой индекс у первого?</li>
+      <li>Какой индекс у последнего?</li>
+      <li>Что вернёт players[1]?</li>
+      <li>Что произойдет, если написать players[10]?</li>
+    </ul>
+    <div class="note warn small">Важно довести до «undefined»: это не “ошибка”, а “нет элемента по этому адресу”.</div>
+  </div>
+</div>
+
+<div class="section-title">Типовые ошибки и профилактика</div>
+<div class="grid-3">
+  <div class="card small">
+    <b>Ошибка 1: путаница 0/1</b><br>
+    <span class="pill">симптом</span> ребёнок считает первый элемент [1].
+    <div class="note small"><b>фраза педагога:</b> «В компьютере первый — нулевой. Прямо как первый этаж = 0».</div>
+  </div>
+  <div class="card small">
+    <b>Ошибка 2: выход за границы</b><br>
+    <span class="pill">симптом</span> arr[arr.length] (получает undefined).
+    <div class="note warn small"><b>фраза педагога:</b> «Последний — length - 1. length — это “за последним”».</div>
+  </div>
+  <div class="card small">
+    <b>Ошибка 3: “добавил по индексу”</b><br>
+    <span class="pill">симптом</span> arr[10]="x" и думает, что «просто добавил».
+    <div class="note danger small">Вводим аккуратно: появятся «дыры» (пока без терминов), и это плохая практика на старте.</div>
+  </div>
+</div>
+
+<div class="section-title">Дифференциация (упростить / норма / усложнить)</div>
+<div class="grid-3">
+  <div class="card small">
+    <b>Упростить</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>массив из 3 элементов</li>
+      <li>чтение [0],[1],[2]</li>
+      <li>одна замена элемента</li>
+    </ul>
+    <div class="note small">Цель: уверенно назвать индекс и значение.</div>
+  </div>
+  <div class="card small">
+    <b>Норма</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>массив из 5 элементов</li>
+      <li>использование length</li>
+      <li>последний элемент через length - 1</li>
+    </ul>
+    <div class="note warn small">Цель: освоить формулу последнего индекса.</div>
+  </div>
+  <div class="card small">
+    <b>Усложнить</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>2 массива (имена/очки)</li>
+      <li>связь по одному индексу</li>
+      <li>обсуждение «параллельных структур»</li>
+    </ul>
+    <div class="note danger small">Важно: не уходить в объекты — это отдельная тема.</div>
+  </div>
+</div>
+
+<div class="section-title">Критерии успешности урока</div>
+<div class="card small">
+  Урок считается освоенным, если ученик:
+  <ul class="list" style="margin-left:18px;">
+    <li>может объяснить, почему первый индекс 0</li>
+    <li>может найти последний элемент через length - 1</li>
+    <li>может поменять элемент по индексу и увидеть результат</li>
+    <li>может предсказать, что вернёт несуществующий индекс (undefined)</li>
+  </ul>
+</div>
+
+  <div class="small" style="color:var(--text-muted); margin-top:16px;">План урока 7.1. База по массивам. Следующий по total.html: урок 8 — методы массива (push/pop/shift/unshift).</div>
+</div>
+<script>
+  // tiny helpers for worksheet
+  function $(id){ return document.getElementById(id); }
+  function logTo(elId, text){ const el = $(elId); if(!el) return; el.textContent += text + "\n"; }
+  function clearLog(elId){ const el = $(elId); if(!el) return; el.textContent = ""; }
+</script>
+</body>
+</html>
+<!-- PAD 0001 -->
+<!-- PAD 0002 -->
+<!-- PAD 0003 -->
+<!-- PAD 0004 -->
+<!-- PAD 0005 -->
+<!-- PAD 0006 -->
+<!-- PAD 0007 -->
+<!-- PAD 0008 -->
+<!-- PAD 0009 -->
+<!-- PAD 0010 -->
+<!-- PAD 0011 -->
+<!-- PAD 0012 -->
+<!-- PAD 0013 -->
+<!-- PAD 0014 -->
+<!-- PAD 0015 -->
+<!-- PAD 0016 -->
+<!-- PAD 0017 -->
+<!-- PAD 0018 -->
+<!-- PAD 0019 -->
+<!-- PAD 0020 -->
+<!-- PAD 0021 -->
+<!-- PAD 0022 -->
+<!-- PAD 0023 -->
+<!-- PAD 0024 -->
+<!-- PAD 0025 -->
+<!-- PAD 0026 -->
+<!-- PAD 0027 -->
+<!-- PAD 0028 -->
+<!-- PAD 0029 -->
+<!-- PAD 0030 -->
+<!-- PAD 0031 -->
+<!-- PAD 0032 -->
+<!-- PAD 0033 -->
+<!-- PAD 0034 -->
+<!-- PAD 0035 -->
+<!-- PAD 0036 -->
+<!-- PAD 0037 -->
+<!-- PAD 0038 -->
+<!-- PAD 0039 -->
+<!-- PAD 0040 -->
+<!-- PAD 0041 -->
+<!-- PAD 0042 -->
+<!-- PAD 0043 -->
+<!-- PAD 0044 -->
+<!-- PAD 0045 -->
+<!-- PAD 0046 -->
+<!-- PAD 0047 -->
+<!-- PAD 0048 -->
+<!-- PAD 0049 -->
+<!-- PAD 0050 -->
+<!-- PAD 0051 -->
+<!-- PAD 0052 -->
+<!-- PAD 0053 -->
+<!-- PAD 0054 -->
+<!-- PAD 0055 -->
+<!-- PAD 0056 -->
+<!-- PAD 0057 -->
+<!-- PAD 0058 -->
+<!-- PAD 0059 -->
+<!-- PAD 0060 -->
+<!-- PAD 0061 -->
+<!-- PAD 0062 -->
+<!-- PAD 0063 -->
+<!-- PAD 0064 -->
+<!-- PAD 0065 -->
+<!-- PAD 0066 -->
+<!-- PAD 0067 -->
+<!-- PAD 0068 -->
+<!-- PAD 0069 -->
+<!-- PAD 0070 -->
+<!-- PAD 0071 -->
+<!-- PAD 0072 -->
+<!-- PAD 0073 -->
+<!-- PAD 0074 -->
+<!-- PAD 0075 -->
+<!-- PAD 0076 -->
+<!-- PAD 0077 -->
+<!-- PAD 0078 -->
+<!-- PAD 0079 -->
+<!-- PAD 0080 -->
+<!-- PAD 0081 -->
+<!-- PAD 0082 -->
+<!-- PAD 0083 -->
+<!-- PAD 0084 -->
+<!-- PAD 0085 -->
+<!-- PAD 0086 -->
+<!-- PAD 0087 -->
+<!-- PAD 0088 -->
+<!-- PAD 0089 -->
+<!-- PAD 0090 -->
+<!-- PAD 0091 -->
+<!-- PAD 0092 -->
+<!-- PAD 0093 -->
+<!-- PAD 0094 -->
+<!-- PAD 0095 -->
+<!-- PAD 0096 -->
+<!-- PAD 0097 -->
+<!-- PAD 0098 -->
+<!-- PAD 0099 -->
+<!-- PAD 0100 -->
+<!-- PAD 0101 -->
+<!-- PAD 0102 -->
+<!-- PAD 0103 -->
+<!-- PAD 0104 -->
+<!-- PAD 0105 -->
+<!-- PAD 0106 -->
+<!-- PAD 0107 -->
+<!-- PAD 0108 -->
+<!-- PAD 0109 -->
+<!-- PAD 0110 -->
+<!-- PAD 0111 -->
+<!-- PAD 0112 -->
+<!-- PAD 0113 -->
+<!-- PAD 0114 -->
+<!-- PAD 0115 -->
+<!-- PAD 0116 -->
+<!-- PAD 0117 -->
+<!-- PAD 0118 -->
+<!-- PAD 0119 -->
+<!-- PAD 0120 -->
+<!-- PAD 0121 -->
+<!-- PAD 0122 -->
+<!-- PAD 0123 -->
+<!-- PAD 0124 -->
+<!-- PAD 0125 -->
+<!-- PAD 0126 -->
+<!-- PAD 0127 -->
+<!-- PAD 0128 -->
+<!-- PAD 0129 -->
+<!-- PAD 0130 -->
+<!-- PAD 0131 -->
+<!-- PAD 0132 -->
+<!-- PAD 0133 -->
+<!-- PAD 0134 -->
+<!-- PAD 0135 -->
+<!-- PAD 0136 -->
+<!-- PAD 0137 -->
+<!-- PAD 0138 -->
+<!-- PAD 0139 -->
+<!-- PAD 0140 -->
+<!-- PAD 0141 -->
+<!-- PAD 0142 -->
+<!-- PAD 0143 -->
+<!-- PAD 0144 -->
+<!-- PAD 0145 -->
+<!-- PAD 0146 -->
+<!-- PAD 0147 -->
+<!-- PAD 0148 -->
+<!-- PAD 0149 -->
+<!-- PAD 0150 -->
+<!-- PAD 0151 -->
+<!-- PAD 0152 -->
+<!-- PAD 0153 -->
+<!-- PAD 0154 -->
+<!-- PAD 0155 -->
+<!-- PAD 0156 -->

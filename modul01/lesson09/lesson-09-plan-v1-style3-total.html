@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 9 — План урока (Перебор массивов: for и for...of)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb; --bg-card:#ffffff; --bg-card-soft:#f8fafc;
+      --accent:#2563eb; --accent-2:#38bdf8;
+      --success:#22c55e; --warning:#f59e0b; --danger:#ef4444;
+      --text-main:#0f172a; --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-pill:999px;
+    }
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main); line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0; display:flex; justify-content:center;
+    }
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px; box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px; position:relative; overflow:hidden;
+    }
+    .page::after{
+      content:""; position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light; opacity:.22; pointer-events:none; z-index:-1;
+    }
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:14px; letter-spacing:.08em; text-transform:uppercase; }
+    .small{ font-size:12px; }
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px; padding:18px; margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+    }
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px; border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft); background:rgba(248,250,252,.95);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.12em; white-space:nowrap;
+    }
+    .section-title{
+      margin:18px 0 10px; padding:10px 12px; border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:linear-gradient(145deg,#f8fafc,#fff);
+      font-size:13px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    }
+    .grid-2{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:18px; padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px; padding:12px; white-space:pre; overflow:auto;
+      margin-top:10px;
+    }
+    .note{
+      border-radius:18px; padding:12px; font-size:12px; margin-top:10px;
+      border:1px solid rgba(34,197,94,.35); background:rgba(240,253,244,.75);
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+    .step{
+      display:grid; grid-template-columns:56px 1fr; gap:12px;
+      padding:10px; border:1px dashed rgba(148,163,184,.65);
+      border-radius:12px; background:rgba(255,255,255,.85); margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px; border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35); background:rgba(239,246,255,.85);
+      font-weight:800;
+    }
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8); border-radius:16px;
+      background:rgba(248,250,252,.85); padding:12px; min-height:120px;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text-muted); font-size:12px; text-align:center;
+    }
+    .pill{
+      display:inline-block; padding:2px 10px; border-radius:999px;
+      border:1px solid rgba(148,163,184,.85); background:rgba(248,250,252,.95);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.12em;
+    }
+    .list li{ margin:6px 0; }
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220; border-radius:999px;
+      padding:8px 12px; font-size:12px; cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+    .kbd{
+      font-family: ui-monospace,monospace;
+      font-size:11px;
+      padding:1px 6px;
+      border-radius:8px;
+      border:1px solid rgba(148,163,184,.65);
+      background: rgba(248,250,252,.95);
+    }
+    @media (max-width: 900px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+    @media print{
+      body{ background:#fff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+<div class="cover">
+  <h1>Урок 9 — Перебор массивов: for и for...of</h1>
+  <h2>JS-1.9 по total.html • Результат: «статистика оценок» • Умеет: обрабатывать список</h2>
+  <div class="tag-row">
+    <span class="tag">total.html</span>
+    <span class="tag">arrays</span>
+    <span class="tag">for</span>
+    <span class="tag">for..of</span>
+    <span class="tag">sum</span>
+    <span class="tag">average</span>
+    <span class="tag">max</span>
+  </div>
+  <div class="grid-2">
+    <div class="card small">
+      <b>Ключевой смысл</b><br>
+      До этого ребёнок умел <b>обращаться к одному элементу</b> (индекс) и <b>менять список</b> (методы массива).
+      Теперь мы добавляем главный навык «взрослого программирования»: <b>обрабатывать весь список автоматически</b>.
+      <div class="note small">
+        Урок 9 — это переход от «пишу 5 строк для 5 элементов» к «пишу 1 алгоритм, который работает для любого количества элементов».
+        Это критическая методологическая ступень: здесь формируется мышление «обобщением».
+      </div>
+    </div>
+    <div class="card gray small">
+      <b>Опора на предыдущие темы</b>
+      <ul class="list" style="margin-left:18px;">
+        <li>7.1: индекс, length, чтение/запись</li>
+        <li>8: методы массива (важно понимать: массив меняется)</li>
+      </ul>
+      <div class="note warn small">
+        На уроке 9 мы не вводим новые «сложные структуры» (объекты, DOM).
+        Мы строим фундамент: <b>перебор + вычисления</b>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">Методический тезис урока</div>
+<div class="card small">
+  Перебор массива — это <b>контролируемое повторение</b> одинакового действия для разных элементов.
+  <div class="grid-3" style="margin-top:10px;">
+    <div class="card small">
+      <b>for</b><br>
+      строгий контроль индекса<br>
+      удобно, когда нужен <b>номер</b> элемента
+    </div>
+    <div class="card small">
+      <b>for...of</b><br>
+      проще читать<br>
+      удобно, когда важны <b>значения</b>, а не индексы
+    </div>
+    <div class="card small">
+      <b>Алгоритмы</b><br>
+      сумма / среднее / максимум<br>
+      как «шаблоны мышления»
+    </div>
+  </div>
+  <div class="note danger small">
+    Главная ловушка детей: они «видят цикл» как магию. Наша цель — сделать цикл прозрачным:
+    <b>каждый шаг = один элемент</b>, и мы заранее можем предсказать, что произойдёт на шаге i.
+  </div>
+</div>
+
+<div class="section-title">Цель урока</div>
+<div class="card small">
+  Сформировать у ученика способность:
+  <ul class="list" style="margin-left:18px;">
+    <li>писать цикл перебора массива (for и for...of)</li>
+    <li>накапливать результат (аккумулятор: sum, max)</li>
+    <li>вычислять статистику по списку (сумма, среднее, максимум)</li>
+    <li>объяснять цикл словами и делать прогноз до запуска</li>
+  </ul>
+  <div class="note small">
+    Методическая формула урока: <b>входные данные (массив) → повторение → накопление → вывод результата</b>.
+  </div>
+</div>
+
+<div class="section-title">Ожидаемые результаты (KPI урока)</div>
+<div class="grid-3">
+  <div class="card small">
+    <b>Понимает</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>что такое перебор</li>
+      <li>роль i (индекса)</li>
+      <li>зачем sum начинается с 0</li>
+      <li>почему max начинается с первого элемента</li>
+    </ul>
+  </div>
+  <div class="card small">
+    <b>Умеет</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>for: пройти 0..length-1</li>
+      <li>for..of: пройти по значениям</li>
+      <li>посчитать сумму и среднее</li>
+      <li>найти максимальную оценку</li>
+    </ul>
+  </div>
+  <div class="card small">
+    <b>Демонстрирует</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>прогнозирует результат</li>
+      <li>видит ошибку «<= length»</li>
+      <li>понимает undefined при выходе за границы</li>
+      <li>объясняет цикл без кода</li>
+    </ul>
+  </div>
+</div>
+
+<div class="section-title">Ключевые понятия и термины</div>
+<div class="card small">
+  <table>
+    <thead><tr><th style="width:28%;">Термин</th><th style="width:72%;">Определение для педагога (как объяснять детям)</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>Перебор</b></td>
+        <td>повторение одинакового действия для каждого элемента массива по очереди</td>
+      </tr>
+      <tr>
+        <td><b>Индекс i</b></td>
+        <td>номер текущего элемента в массиве (в for) — «на какой ячейке коробки мы сейчас стоим»</td>
+      </tr>
+      <tr>
+        <td><b>Аккумулятор</b></td>
+        <td>переменная, в которую мы «накапливаем» результат (sum, max, count)</td>
+      </tr>
+      <tr>
+        <td><b>Инвариант цикла</b></td>
+        <td>простыми словами: что верно на каждом шаге; для детей: «на каждом шаге мы берём один элемент и делаем одно и то же»</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="note warn small">
+    Термин «инвариант» можно держать в методичке, но детям обычно достаточно метафоры «одинаковое действие для каждого элемента».
+  </div>
+</div>
+
+<div class="section-title">Структура занятия (60 минут)</div>
+<div class="card small">
+  <table>
+    <thead><tr><th style="width:14%;">Время</th><th style="width:22%;">Блок</th><th style="width:64%;">Содержание + речевые формулы</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>0–7</b></td>
+        <td><b>Вход: проблема</b></td>
+        <td>
+          «У нас 30 оценок — не будем писать 30 console.log».
+          <br><b>Педагог:</b> «Мы пишем не 30 строк, а один алгоритм, который справится с любым количеством».
+        </td>
+      </tr>
+      <tr>
+        <td><b>7–15</b></td>
+        <td><b>for как маршрут</b></td>
+        <td>
+          Рисуем шкалу i: 0 → 1 → 2 → ... → length-1.
+          <br><b>Педагог:</b> «i — это указатель, где мы сейчас. На каждом шаге мы берём arr[i]».
+        </td>
+      </tr>
+      <tr>
+        <td><b>15–25</b></td>
+        <td><b>Сумма и аккумулятор</b></td>
+        <td>
+          sum = 0; sum = sum + arr[i].
+          <br><b>Педагог:</b> «sum — копилка. Мы кладём туда значения по одному».
+        </td>
+      </tr>
+      <tr>
+        <td><b>25–33</b></td>
+        <td><b>Среднее</b></td>
+        <td>
+          average = sum / length.
+          <br><b>Педагог:</b> «Среднее — это сумма, разделённая на количество».
+          Подчеркиваем: делим на length, а не на последний индекс.
+        </td>
+      </tr>
+      <tr>
+        <td><b>33–42</b></td>
+        <td><b>Максимум</b></td>
+        <td>
+          max = arr[0]; сравнение if(arr[i] > max) max=arr[i].
+          <br><b>Педагог:</b> «max — текущий чемпион. Если встретили сильнее — назначаем нового».
+        </td>
+      </tr>
+      <tr>
+        <td><b>42–50</b></td>
+        <td><b>for...of</b></td>
+        <td>
+          for (const value of arr) { ... }
+          <br><b>Педагог:</b> «Это тот же перебор, только без индекса: я получаю значения напрямую».
+        </td>
+      </tr>
+      <tr>
+        <td><b>50–58</b></td>
+        <td><b>Мини-проект</b></td>
+        <td>
+          «Статистика оценок»: сумма, среднее, максимум, количество отличных (>=5).
+          <br>Фиксируем: один набор данных, несколько метрик.
+        </td>
+      </tr>
+      <tr>
+        <td><b>58–60</b></td>
+        <td><b>Фиксация</b></td>
+        <td>
+          Ученики отвечают на 3 вопроса: «что такое перебор», «как работает sum», «почему max начинается с arr[0]».
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section-title">Речь педагога: «читай и веди»</div>
+<div class="card small">
+  <div class="step"><div class="n">A</div><div>
+    «Если у нас 3 оценки — можно посчитать руками. А если 30? А если 300?
+    Тогда мы пишем <b>алгоритм</b> — правило, которое работает для любого количества элементов».
+    <div class="note small">Важный акцент: мы программируем не “один случай”, а “все случаи” сразу.</div>
+  </div></div>
+  <div class="step"><div class="n">B</div><div>
+    «Цикл for — это как маршрут. i — это номер шага. На шаге i я беру arr[i] и делаю действие».
+    <div class="note warn small">Попросить ученика проговорить вслух: «На шаге 0 беру arr[0]» и т.д.</div>
+  </div></div>
+  <div class="step"><div class="n">C</div><div>
+    «sum — копилка. Я кладу в неё значения по одному. Поэтому sum начинается с 0 — пустая копилка».
+    <div class="note small">Если ребёнок начинает sum = 1, спросить: «почему именно 1? что мы уже положили?».</div>
+  </div></div>
+  <div class="step"><div class="n">D</div><div>
+    «max — чемпион. Если мы сделаем max=0, это иногда сломается. Надёжнее взять первого игрока как первого чемпиона».
+    <div class="note danger small">Если в массиве могут быть отрицательные значения, max=0 даст ошибочный максимум.</div>
+  </div></div>
+  <div class="step"><div class="n">E</div><div>
+    «for...of делает то же самое, но вместо индекса даёт мне сразу значение. Это проще читать, когда индекс не нужен».
+    <div class="note small">Педагог подчёркивает: for...of не “другой цикл”, а “другой способ пройти по массиву”.</div>
+  </div></div>
+</div>
+
+<div class="section-title">Демонстрации кода (эталонные шаблоны)</div>
+<div class="grid-2">
+  <div class="card small">
+    <b>Шаблон 1: сумма</b>
+    <div class="code">const grades = [5,4,5,3,4];
+
+let sum = 0;                 // копилка
+for (let i = 0; i < grades.length; i++) {
+  sum = sum + grades[i];     // на каждом шаге добавляю текущую оценку
+}
+console.log("sum =", sum);</div>
+    <div class="note small">Проговаривание: «i меняется, grades[i] меняется, sum растёт».</div>
+  </div>
+  <div class="card small">
+    <b>Шаблон 2: максимум</b>
+    <div class="code">const grades = [5,4,5,3,4];
+
+let max = grades[0];          // первый чемпион
+for (let i = 1; i < grades.length; i++) {
+  if (grades[i] > max) {
+    max = grades[i];
+  }
+}
+console.log("max =", max);</div>
+    <div class="note warn small">Начинаем i с 1, потому что чемпион уже взят из [0].</div>
+  </div>
+</div>
+<div class="grid-2" style="margin-top:12px;">
+  <div class="card small">
+    <b>Шаблон 3: среднее</b>
+    <div class="code">const grades = [5,4,5,3,4];
+
+let sum = 0;
+for (let i = 0; i < grades.length; i++) {
+  sum += grades[i];
+}
+const avg = sum / grades.length;
+console.log("avg =", avg);</div>
+    <div class="note small">Важно: делим на length, а не на length-1.</div>
+  </div>
+  <div class="card small">
+    <b>Шаблон 4: for...of</b>
+    <div class="code">const grades = [5,4,5,3,4];
+
+let sum = 0;
+for (const g of grades) {
+  sum += g;
+}
+console.log("sum =", sum);</div>
+    <div class="note warn small">Здесь нет индекса. g — значение элемента.</div>
+  </div>
+</div>
+
+<div class="section-title">Типовые ошибки (и как их ловить)</div>
+<div class="grid-3">
+  <div class="card small">
+    <b>Ошибка 1: i <= length</b><br>
+    <span class="pill">симптом</span> undefined на последнем шаге.
+    <div class="note danger small">Правильно: i < length. Последний индекс = length - 1.</div>
+  </div>
+  <div class="card small">
+    <b>Ошибка 2: sum без 0</b><br>
+    <span class="pill">симптом</span> NaN (если sum = "" или undefined).
+    <div class="note warn small">sum всегда число. Старт: 0.</div>
+  </div>
+  <div class="card small">
+    <b>Ошибка 3: max = 0</b><br>
+    <span class="pill">симптом</span> неверно при отрицательных значениях.
+    <div class="note small">Надёжный старт: max = arr[0].</div>
+  </div>
+</div>
+
+<div class="section-title">Дифференциация (под разные группы)</div>
+<div class="grid-3">
+  <div class="card small">
+    <b>Упростить</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>массив из 5 оценок</li>
+      <li>только сумма (for)</li>
+      <li>проговаривать каждый шаг</li>
+    </ul>
+    <div class="note small">Цель: ребёнок понял механику i и arr[i].</div>
+  </div>
+  <div class="card small">
+    <b>Норма</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>сумма + среднее + максимум</li>
+      <li>for и for...of</li>
+      <li>поиск ошибок в готовом коде</li>
+    </ul>
+    <div class="note warn small">Цель: два способа перебора — осознанно.</div>
+  </div>
+  <div class="card small">
+    <b>Усложнить</b>
+    <ul class="list" style="margin-left:18px;">
+      <li>подсчёт количества оценок ≥ 4</li>
+      <li>одновременно несколько метрик</li>
+      <li>два массива (имена+оценки) и поиск лучшего</li>
+    </ul>
+    <div class="note danger small">Важно: не переходить в объекты и сортировки — это позже.</div>
+  </div>
+</div>
+
+<div class="section-title">Мини-проект урока: «статистика оценок»</div>
+<div class="card small">
+  <b>Данные:</b> массив оценок за неделю.<br>
+  <b>Нужно:</b> сумма, среднее, максимум, количество пятёрок.
+  <div class="code">const grades = [5,4,3,5,4,5,2];
+
+let sum = 0;
+let max = grades[0];
+let count5 = 0;
+
+for (let i = 0; i < grades.length; i++) {
+  const g = grades[i];
+  sum += g;
+
+  if (g > max) max = g;
+  if (g === 5) count5++;
+}
+
+const avg = sum / grades.length;
+
+console.log("sum =", sum);
+console.log("avg =", avg);
+console.log("max =", max);
+console.log("count5 =", count5);</div>
+  <div class="note warn small">
+    Методическая задача педагога: заставить ученика проговорить, что происходит на каждом шаге:
+    «мы взяли g, добавили в sum, сравнили с max, проверили на 5».
+  </div>
+</div>
+
+<div class="section-title">Критерии успешности</div>
+<div class="card small">
+  Урок освоен, если ученик:
+  <ul class="list" style="margin-left:18px;">
+    <li>может самостоятельно написать for для суммирования массива</li>
+    <li>может объяснить разницу for и for...of</li>
+    <li>не допускает ошибки i <= length</li>
+    <li>может найти максимум через «чемпиона»</li>
+    <li>может посчитать среднее (деление на length)</li>
+  </ul>
+</div>
+
+  <div class="small" style="color:var(--text-muted); margin-top:16px;">План урока 9 по total.html: JS-1.9 — Перебор массивов: for и for...of.</div>
+</div>
+<script>
+  // Worksheet runner: capture console.log into <pre>
+  const __WS__ = {
+    hookConsole(outId) {
+      const out = document.getElementById(outId);
+      if(!out) return () => {};
+      const old = console.log;
+      console.log = (...args) => {
+        out.textContent += args.join(' ') + "\n";
+        old.apply(console, args);
+      };
+      return () => (console.log = old);
+    },
+    clear(outId) {
+      const out = document.getElementById(outId);
+      if(out) out.textContent = "";
+    },
+    run(codeId, outId) {
+      this.clear(outId);
+      const code = document.getElementById(codeId)?.value ?? "";
+      const unhook = this.hookConsole(outId);
+      try {
+        new Function(code)();
+      } catch(e) {
+        const out = document.getElementById(outId);
+        if(out) out.textContent += "Ошибка: " + e.message + "\n";
+      } finally {
+        unhook();
+      }
+    }
+  };
+</script>
+</body>
+</html>

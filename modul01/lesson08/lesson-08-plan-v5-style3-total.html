@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 8 — План урока (JS-1.8: массивы push/pop/shift/unshift)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb;
+      --bg-card:#ffffff;
+      --bg-card-soft:#f8fafc;
+      --accent:#2563eb;
+      --accent-2:#38bdf8;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --text-main:#0f172a;
+      --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-lg:18px;
+      --radius-md:12px;
+      --radius-sm:10px;
+      --radius-pill:999px;
+    }
+
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main);
+      line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0;
+      display:flex;
+      justify-content:center;
+    }
+
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px;
+      box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px;
+      position:relative;
+      overflow:hidden;
+    }
+    .page::before{
+      content:"";
+      position:absolute;
+      inset:-25%;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.07), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.09), transparent 60%);
+      pointer-events:none;
+      z-index:-2;
+    }
+    .page::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light;
+      opacity:.22;
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:16px; color:#020617; }
+    .small{ font-size:12px; }
+    .muted{ color:var(--text-muted); }
+
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px;
+      padding:18px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .sub-title{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      color:var(--accent);
+      font-weight:700;
+      margin-bottom:8px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .sub-title::before{
+      content:"";
+      width:18px;
+      height:2px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      display:inline-block;
+    }
+
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft);
+      background:rgba(248,250,252,.95);
+      font-size:11px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .section-title{
+      margin:18px 0 10px;
+      padding:10px 12px;
+      border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:linear-gradient(145deg,#f8fafc,#fff);
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+    }
+
+    .grid-2{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:18px;
+      padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+
+    .code{
+      font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px;
+      padding:12px;
+      overflow:auto;
+      white-space:pre;
+      margin-top:10px;
+    }
+
+    .note{
+      border-radius:18px;
+      border:1px solid rgba(34,197,94,.35);
+      background:rgba(240,253,244,.75);
+      padding:12px;
+      font-size:12px;
+      margin-top:10px;
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+
+    .step{
+      display:grid;
+      grid-template-columns:56px 1fr;
+      gap:12px;
+      padding:10px;
+      border:1px dashed rgba(148,163,184,.65);
+      border-radius:12px;
+      background:rgba(255,255,255,.85);
+      margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px;
+      border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(239,246,255,.85);
+      font-weight:800;
+    }
+    .step .c p{ margin-top:6px; color:var(--text-muted); font-size:12px; }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+
+    details{ border:1px solid rgba(203,213,225,.95); border-radius:16px; background:rgba(255,255,255,.8); padding:10px; }
+    details summary{ cursor:pointer; font-weight:800; color:#0b1220; }
+    details + details{ margin-top:10px; }
+
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+
+    .hr{ height:1px; background:linear-gradient(90deg, transparent, rgba(148,163,184,.75), transparent); margin:10px 0; }
+
+    @media (max-width: 900px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+    @media print{
+      body{ background:#fff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::before,.page::after{ display:none; }
+      details{ break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="cover">
+    <h1>Урок 8 — JS-1.8: Массивы: push / pop / shift / unshift</h1>
+    <h2>Опора на total.html: мини-результат «очередь игроков», навыки добавления/удаления с конца/начала</h2>
+
+    <div class="tag-row">
+      <span class="tag">array</span>
+      <span class="tag">push</span>
+      <span class="tag">pop</span>
+      <span class="tag">shift</span>
+      <span class="tag">unshift</span>
+      <span class="tag">stack / queue</span>
+      <span class="tag">прогноз до запуска</span>
+      <span class="tag">без циклов (сначала)</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card small">
+        <div class="sub-title">Результат урока для ребёнка</div>
+        <ul style="margin-left:18px;">
+          <li>Понимает, что массив — это «список в одной переменной».</li>
+          <li>Умеет добавлять в <b>конец</b> (push) и в <b>начало</b> (unshift).</li>
+          <li>Умеет удалять с <b>конца</b> (pop) и с <b>начала</b> (shift).</li>
+          <li>Понимает, что pop/shift <b>возвращают удалённый элемент</b>.</li>
+          <li>Собирает мини-сценарий «очередь игроков»: кто следующий, кто вышел, кто пришёл.</li>
+        </ul>
+        <div class="note">
+          Ключевая мысль урока: <b>список — это структура</b>, а методы — это «двери» в начало/конец.
+        </div>
+      </div>
+
+      <div class="card gray small">
+        <div class="sub-title">Методический фокус для педагога</div>
+        <ul style="margin-left:18px;">
+          <li>Не давать «определение из учебника» — сначала образ.</li>
+          <li>Каждый метод закреплять в тройке: <b>словами → руками/схемой → кодом</b>.</li>
+          <li>Тренировать прогноз: «что будет в массиве после команды?»</li>
+          <li>Развести две линии:
+            <ul style="margin-left:18px;">
+              <li><b>изменение массива</b> (push/pop/shift/unshift)</li>
+              <li><b>значение, которое вернул метод</b> (особенно pop/shift)</li>
+            </ul>
+          </li>
+        </ul>
+        <div class="note warn">
+          Важно: дети часто путают «удалить» и «вернуть». На этом уроке мы это фиксируем как правило.
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn primary" type="button" onclick="toggleAllDetails(true)">Открыть все блоки</button>
+      <button class="btn" type="button" onclick="toggleAllDetails(false)">Свернуть все блоки</button>
+      <button class="btn" type="button" onclick="window.print()">Печать</button>
+    </div>
+
+    <div class="small muted" style="margin-top:8px;">
+      Формат: методический документ «читай и веди». Плотность: как в эталонных уроках (урок 3/7 v3).
+    </div>
+  </div>
+
+  <div class="section-title">Место урока в логике курса</div>
+  <div class="grid-3">
+    <div class="card small">
+      <div class="sub-title">До урока 8</div>
+      <ul style="margin-left:18px;">
+        <li>Переменные, числа, строки</li>
+        <li>Операторы и простые сценарии</li>
+        <li>Функции (если уже были в вашем треке) — как «умение»</li>
+      </ul>
+      <div class="note">
+        К моменту массивов ребёнок должен уверенно работать с <b>одной</b> переменной.
+      </div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Урок 8</div>
+      <ul style="margin-left:18px;">
+        <li>Новая сущность: <b>массив</b></li>
+        <li>4 базовых метода изменения списка</li>
+        <li>Понимание «начало/конец»</li>
+      </ul>
+      <div class="note warn">
+        Это первый урок, где переменная хранит <b>не одно значение</b>, а набор.
+      </div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">После урока 8</div>
+      <ul style="margin-left:18px;">
+        <li>Индексы и доступ по позиции</li>
+        <li>Циклы для обработки списка</li>
+        <li>Простые структуры данных (очередь/стек)</li>
+      </ul>
+      <div class="note">
+        Следующий урок логично посвящать <b>индексам</b> и чтению элементов.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Структура занятия по минутам</div>
+  <div class="card small">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:14%;">Время</th>
+          <th style="width:26%;">Блок</th>
+          <th style="width:60%;">Действия педагога + речевые формулировки</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>0–6</b></td>
+          <td><b>Разогрев</b></td>
+          <td>
+            Связка с предыдущим: “Раньше переменная хранила одно. А если нужно хранить сразу много?”<br>
+            <b>Фраза:</b> “Массив — это один карман, в котором лежит сразу несколько предметов.”
+          </td>
+        </tr>
+        <tr>
+          <td><b>6–12</b></td>
+          <td><b>Образ «очередь»</b></td>
+          <td>
+            На доске/экране рисуем линию из 3 имён: <b>Аня — Боря — Вика</b>.<br>
+            <b>Фраза:</b> “Есть начало очереди (первый), есть конец (последний). Мы научимся заходить в очередь с двух сторон.”
+          </td>
+        </tr>
+        <tr>
+          <td><b>12–20</b></td>
+          <td><b>Массив в коде</b></td>
+          <td>
+            Создаём массив игроков, печатаем в консоль.<br>
+            Уточняем: квадратные скобки, элементы через запятую.
+          </td>
+        </tr>
+        <tr>
+          <td><b>20–30</b></td>
+          <td><b>push / pop</b></td>
+          <td>
+            Показ: push добавляет в конец, pop удаляет с конца и возвращает удалённый элемент.<br>
+            Обязательная мини-диагностика: “что вернёт pop?”
+          </td>
+        </tr>
+        <tr>
+          <td><b>30–40</b></td>
+          <td><b>unshift / shift</b></td>
+          <td>
+            Показ: unshift добавляет в начало, shift удаляет с начала и возвращает удалённый элемент.<br>
+            Сравнение: “pop/shift похожи: оба удаляют и возвращают”.
+          </td>
+        </tr>
+        <tr>
+          <td><b>40–52</b></td>
+          <td><b>Практика 1: прогноз</b></td>
+          <td>
+            Серия коротких задач: педагог показывает 1–2 строки кода, дети пишут, что будет в массиве.<br>
+            Затем проверяем запуском.
+          </td>
+        </tr>
+        <tr>
+          <td><b>52–58</b></td>
+          <td><b>Практика 2: мини-проект</b></td>
+          <td>
+            “Очередь игроков”: добавь 2 игрока, вызови “следующий” (shift), убери “последний” (pop), выведи события.
+          </td>
+        </tr>
+        <tr>
+          <td><b>58–60</b></td>
+          <td><b>Фиксация</b></td>
+          <td>
+            Каждый проговаривает 4 правила: push, pop, shift, unshift + что возвращает pop/shift.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Словарь урока</div>
+  <div class="grid-3">
+    <div class="card small">
+      <div class="sub-title">Массив</div>
+      Переменная, которая хранит <b>несколько</b> значений в порядке.
+      <div class="code">let players = ["Аня", "Боря", "Вика"];</div>
+      <div class="note">
+        Важно: массив — это <b>упорядоченный</b> список. Порядок имеет смысл (очередь).
+      </div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Начало / конец</div>
+      У массива есть “первая позиция” и “последняя”.<br>
+      Мы работаем с ними через 4 метода.
+      <div class="note warn">
+        На этом уроке индексы (0,1,2) не углубляем — чтобы не смешивать две сложные темы.
+      </div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Метод</div>
+      Готовая команда у объекта.<br>
+      Массив умеет делать действия: <b>push()</b>, <b>pop()</b>, <b>shift()</b>, <b>unshift()</b>.
+      <div class="note">
+        Важно проговорить: метод — это “кнопка”, которая уже встроена.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Речь педагога: ввод (читай дословно)</div>
+  <div class="card small">
+    <div class="step">
+      <div class="n">A</div>
+      <div class="c">
+        <b>Педагог:</b> “Представьте, что у нас есть переменная-имя. Она хранит одно слово. А если я хочу хранить сразу список имён?”
+        <p>“Чтобы не создавать 10 переменных, мы кладём много значений внутрь одной — это и есть массив.”</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="n">B</div>
+      <div class="c">
+        <b>Педагог:</b> “Сегодня мы работаем со списком так, как с очередью. У очереди есть начало и конец.”
+        <p>“И у массива тоже есть начало и конец. Мы будем добавлять и удалять с двух сторон.”</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="n">C</div>
+      <div class="c">
+        <b>Педагог:</b> “Есть две команды, которые не только удаляют, но и возвращают удалённое. Это важный момент.”
+        <p>“Мы будем ловить ‘кто вышел’ и ‘кто следующий’ — прямо как в игре.”</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Демо: базовый массив игроков</div>
+  <div class="grid-2">
+    <div class="card small">
+      <div class="sub-title">Код педагога</div>
+      <div class="code">let players = ["Аня", "Боря", "Вика"];
+console.log(players);</div>
+      <div class="note">
+        Педагог проговаривает: квадратные скобки, элементы через запятую, строки в кавычках.
+      </div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Проверочные вопросы</div>
+      <ul style="margin-left:18px;">
+        <li>Сколько элементов в массиве?</li>
+        <li>Где начало очереди? Где конец?</li>
+        <li>Что будет, если добавить четвёртого?</li>
+      </ul>
+      <div class="note warn">
+        Здесь важно не уходить в “length” и индексы. Мы фиксируем только образ списка.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Демо 1: push — добавить в конец</div>
+  <div class="grid-2">
+    <div class="card small">
+      <div class="sub-title">Код педагога</div>
+      <div class="code">let players = ["Аня", "Боря", "Вика"];
+players.push("Глеб");
+console.log(players);</div>
+      <div class="note">
+        Формула словами: <b>push</b> = “встать в конец очереди”.
+      </div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Мини-диагностика</div>
+      До запуска спросить: “Как выглядит список после push?”<br>
+      Дети отвечают словами: “Аня, Боря, Вика, Глеб”.
+      <div class="note warn">
+        Цель: тренируем прогнозирование результата до выполнения.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Демо 2: pop — удалить с конца и вернуть удалённое</div>
+  <div class="grid-2">
+    <div class="card small">
+      <div class="sub-title">Код педагога</div>
+      <div class="code">let players = ["Аня", "Боря", "Вика", "Глеб"];
+
+let last = players.pop();
+
+console.log("Ушёл:", last);
+console.log("Теперь очередь:", players);</div>
+      <div class="note">
+        Формула словами: <b>pop</b> = “последний вышел”.
+      </div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Критически важное правило</div>
+      <b>pop</b> делает сразу два эффекта:
+      <ul style="margin-left:18px;">
+        <li>меняет массив (удаляет последний элемент)</li>
+        <li>возвращает удалённый элемент (мы кладём в переменную last)</li>
+      </ul>
+      <div class="note danger">
+        Это типовая ошибка: дети думают, что pop “только удаляет” и не понимают, откуда берётся last.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Демо 3: unshift — добавить в начало</div>
+  <div class="grid-2">
+    <div class="card small">
+      <div class="sub-title">Код педагога</div>
+      <div class="code">let players = ["Аня", "Боря", "Вика"];
+players.unshift("Зоя");
+console.log(players);</div>
+      <div class="note">
+        Формула словами: <b>unshift</b> = “встать первым”.
+      </div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Методическое пояснение</div>
+      Попросить детей сказать: “Кто теперь первый?”<br>
+      И только потом запускать.
+      <div class="note warn">
+        Закрепляем «начало = слева», «конец = справа» (в нашем визуальном образе).
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Демо 4: shift — удалить с начала и вернуть удалённое</div>
+  <div class="grid-2">
+    <div class="card small">
+      <div class="sub-title">Код педагога</div>
+      <div class="code">let players = ["Зоя", "Аня", "Боря", "Вика"];
+
+</body>
+</html>

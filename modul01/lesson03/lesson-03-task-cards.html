@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 3 — Карточки заданий (JS-1.3: условия и сравнения)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb;
+      --bg-card:#ffffff;
+      --bg-card-soft:#f8fafc;
+      --accent:#2563eb;
+      --accent-2:#38bdf8;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --text-main:#0f172a;
+      --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-lg:18px;
+      --radius-md:12px;
+      --radius-sm:10px;
+      --radius-pill:999px;
+    }
+
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main);
+      line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0;
+      display:flex;
+      justify-content:center;
+    }
+
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px;
+      box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .page::before{
+      content:"";
+      position:absolute;
+      inset:-25%;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.07), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.09), transparent 60%);
+      pointer-events:none;
+      z-index:-2;
+    }
+    .page::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light;
+      opacity:.22;
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:16px; color:#020617; }
+    .small{ font-size:12px; color:var(--text-main); }
+
+    .sub-title{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      color:var(--accent);
+      font-weight:700;
+      margin-bottom:8px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .sub-title::before{
+      content:"";
+      width:18px;
+      height:2px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      display:inline-block;
+    }
+
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px;
+      padding:18px 18px 16px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+      position:relative;
+      overflow:hidden;
+    }
+    .cover h1{ margin-bottom:6px; }
+    .cover h2{ margin-bottom:10px; }
+
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft);
+      background:rgba(248,250,252,.95);
+      font-size:11px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .grid-2{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; }
+
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:var(--radius-lg);
+      padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+    .section-title{
+      margin:18px 0 10px;
+      padding:10px 12px;
+      border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:
+        radial-gradient(circle at 10% 30%, rgba(37,99,235,.10), transparent 55%),
+        linear-gradient(145deg, rgba(248,250,252,.92), rgba(255,255,255,.95));
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#0b1220;
+      box-shadow:0 8px 18px rgba(15,23,42,.08);
+    }
+
+    .hr{ height:1px; background:linear-gradient(90deg, transparent, rgba(148,163,184,.75), transparent); margin:10px 0; }
+
+    .note{
+      border-radius:var(--radius-lg);
+      border:1px solid rgba(34,197,94,.35);
+      background:rgba(240,253,244,.75);
+      padding:12px;
+      font-size:12px;
+      color:var(--text-main);
+      margin-top:10px;
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:var(--radius-md); }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); color:#0b1220; text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+
+    .chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+    .chip{
+      font-size:10px;
+      padding:2px 8px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.9);
+      background:rgba(248,250,252,.95);
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .step{
+      display:grid;
+      grid-template-columns: 56px 1fr;
+      gap:12px;
+      padding:10px;
+      border:1px dashed rgba(148,163,184,.65);
+      border-radius:var(--radius-md);
+      background:rgba(255,255,255,.85);
+      margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px;
+      border-radius:16px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(239,246,255,.85);
+      font-weight:800;
+      letter-spacing:.06em;
+    }
+    .step .c p{ margin-top:6px; color:var(--text-muted); font-size:12px; }
+
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px;
+      padding:12px;
+      overflow:auto;
+      white-space:pre;
+    }
+
+    .print-hint{ font-size:11px; color:var(--text-muted); margin-top:8px; }
+    .two-col{ columns: 2; column-gap: 18px; }
+    .checklist li{ margin:6px 0; }
+
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8);
+      border-radius:16px;
+      background:rgba(248,250,252,.85);
+      padding:12px;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color:var(--text-muted);
+      font-size:12px;
+    }
+
+    .card-grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:12px;
+    }
+    .task-card{
+      border-radius:22px;
+      border:1px solid rgba(203,213,225,.95);
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+      padding:14px;
+      break-inside:avoid;
+    }
+    .task-top{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+      margin-bottom:10px;
+    }
+    .task-id{
+      font-size:11px;
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.9);
+      background:rgba(248,250,252,.95);
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+    .task-title{ font-weight:800; }
+    .task-body{ font-size:12px; color:var(--text-main); }
+    .task-body ul{ margin:8px 0 0 18px; }
+    .task-body li{ margin:4px 0; }
+    .answer-line{
+      margin-top:10px;
+      border-top:1px dashed rgba(148,163,184,.7);
+      padding-top:10px;
+      color:var(--text-muted);
+      font-size:11px;
+    }
+
+    @media (max-width: 900px){
+      .grid-2, .grid-3, .card-grid{ grid-template-columns:1fr; }
+      .two-col{ columns: 1; }
+    }
+    @media print{
+      body{ background:#ffffff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::before, .page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <div class="cover">
+      <h1>Карточки заданий — Урок 3</h1>
+      <h2>JS-1.3: Условия и сравнения (if/else, &&, ||, true/false)</h2>
+      <div class="tag-row">
+        <span class="tag">if/else</span>
+        <span class="tag">сравнения</span>
+        <span class="tag">логика</span>
+        <span class="tag">мини-сюжеты</span>
+        <span class="tag">проверка</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card small">
+          <div class="sub-title">Как пользоваться</div>
+          <ol style="margin-left:18px;">
+            <li>Выбери карточку.</li>
+            <li>Сделай задачу в консоли или в файле .js.</li>
+            <li>Проверь вывод в консоли.</li>
+            <li>Поставь галочку, если получилось.</li>
+          </ol>
+        </div>
+        <div class="card gray small">
+          <div class="sub-title">Подсказка</div>
+          <ul style="margin-left:18px;">
+            <li>Сравнение возвращает true/false.</li>
+            <li>if проверяет условие.</li>
+            <li>&& = “и”, || = “или”.</li>
+            <li>Предпочитай === вместо ==.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Уровень A — разогрев</div>
+    <div class="card-grid">
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">True или false? 1</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень A</span>
+              <span class="chip">сравнение</span><span class="chip">></span>
+            </div>
+          </div>
+          <div class="task-id">A1</div>
+        </div>
+        <div class="task-body">
+          Выведи в консоль: <b>7 &gt; 3</b>.
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">True или false? 2</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень A</span>
+              <span class="chip">сравнение</span><span class="chip"><</span>
+            </div>
+          </div>
+          <div class="task-id">A2</div>
+        </div>
+        <div class="task-body">
+          Выведи в консоль: <b>2 &lt; 1</b>.
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Равенство</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень A</span>
+              <span class="chip">===</span><span class="chip">равно</span>
+            </div>
+          </div>
+          <div class="task-id">A3</div>
+        </div>
+        <div class="task-body">
+          Выведи: <b>5 === 5</b> и <b>5 === 6</b>.
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Не равно</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень A</span>
+              <span class="chip">!==</span><span class="chip">не равно</span>
+            </div>
+          </div>
+          <div class="task-id">A4</div>
+        </div>
+        <div class="task-body">
+          Выведи: <b>5 !== 5</b> и <b>5 !== 6</b>.
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Мини-if</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень A</span>
+              <span class="chip">if</span><span class="chip">else</span>
+            </div>
+          </div>
+          <div class="task-id">A5</div>
+        </div>
+        <div class="task-body">
+          Сделай переменную x=3. Если x&gt;=3 — печатай "ОК" иначе "НЕ ОК".
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Возраст</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень A</span>
+              <span class="chip">if</span><span class="chip">порог</span>
+            </div>
+          </div>
+          <div class="task-id">A6</div>
+        </div>
+        <div class="task-body">
+          age=10. Если age&gt;=12 — "Можно" иначе "Рано".
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Проверка монет</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень A</span>
+              <span class="chip">числа</span><span class="chip">if</span>
+            </div>
+          </div>
+          <div class="task-id">A7</div>
+        </div>
+        <div class="task-body">
+          coins=15. Если coins&gt;=20 — "Купить" иначе "Копи".
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Проверка имени</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень A</span>
+              <span class="chip">строка</span><span class="chip">===</span>
+            </div>
+          </div>
+          <div class="task-id">A8</div>
+        </div>
+        <div class="task-body">
+          name="Кеша". Если name==="Кеша" — "Привет" иначе "Кто ты?".
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="section-title">Уровень B — логика “и/или”</div>
+    <div class="card-grid">
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Проход по уровню и монетам</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень B</span>
+              <span class="chip">&&</span><span class="chip">проход</span>
+            </div>
+          </div>
+          <div class="task-id">B1</div>
+        </div>
+        <div class="task-body">
+          Пусть level=6 и coins=10. Условие: пройти можно если level≥5 И coins≥20.
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Проход по ключу или уровню</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень B</span>
+              <span class="chip">||</span><span class="chip">ключ</span>
+            </div>
+          </div>
+          <div class="task-id">B2</div>
+        </div>
+        <div class="task-body">
+          Пусть hasKey=false, level=12. Условие: пройти можно если есть ключ ИЛИ уровень≥10.
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">VIP магазин</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень B</span>
+              <span class="chip">&&</span><span class="chip">магазин</span>
+            </div>
+          </div>
+          <div class="task-id">B3</div>
+        </div>
+        <div class="task-body">
+          Условие: купить можно если coins≥50 И level≥8. Проверь 2 набора чисел.
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Секретная дверь</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень B</span>
+              <span class="chip">boolean</span><span class="chip">&&</span>
+            </div>
+          </div>
+          <div class="task-id">B4</div>
+        </div>
+        <div class="task-body">
+          Условие: открывается если hasKey=true И coins≥5. Сделай hasKey как true/false (без кавычек).
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Отрицание !</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень B</span>
+              <span class="chip">!</span><span class="chip">запрет</span>
+            </div>
+          </div>
+          <div class="task-id">B5</div>
+        </div>
+        <div class="task-body">
+          Сделай переменную isBanned. Если НЕ banned — "Можно" иначе "Нельзя".
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Скобки в логике</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень B</span>
+              <span class="chip">скобки</span><span class="chip">логика</span>
+            </div>
+          </div>
+          <div class="task-id">B6</div>
+        </div>
+        <div class="task-body">
+          Условие: пройти можно если (level≥10) ИЛИ (level≥5 И coins≥20).
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Три сообщения</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень B</span>
+              <span class="chip">else if</span><span class="chip">3 ветки</span>
+            </div>
+          </div>
+          <div class="task-id">B7</div>
+        </div>
+        <div class="task-body">
+          Сделай if/else if/else: если level≥10 — "Профи", иначе если level≥5 — "Норм", иначе — "Новичок".
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Сравнение чисел</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень B</span>
+              <span class="chip">сравнение</span><span class="chip">></span>
+            </div>
+          </div>
+          <div class="task-id">B8</div>
+        </div>
+        <div class="task-body">
+          Сделай a и b. Если a>b — "a больше", иначе — "b больше или равны".
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="section-title">Уровень C — мини-игра “охранник”</div>
+    <div class="card-grid">
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Охранник (простая версия)</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень C</span>
+              <span class="chip">if/else</span><span class="chip">портал</span>
+            </div>
+          </div>
+          <div class="task-id">C1</div>
+        </div>
+        <div class="task-body">
+          Сделай level. Если level≥5 — "Проходи", иначе "Прокачайся".
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Охранник (с монетами)</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень C</span>
+              <span class="chip">&&</span><span class="chip">портал</span>
+            </div>
+          </div>
+          <div class="task-id">C2</div>
+        </div>
+        <div class="task-body">
+          Добавь coins. Проход: level≥5 И coins≥20.
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Охранник (с ключом)</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень C</span>
+              <span class="chip">||</span><span class="chip">скобки</span>
+            </div>
+          </div>
+          <div class="task-id">C3</div>
+        </div>
+        <div class="task-body">
+          Добавь hasKey. Проход: есть ключ ИЛИ (level≥5 И coins≥20).
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Случайный ключ</div>
+            <div class="chip-row" style="margin-top:6px;">
+              <span class="chip">уровень C</span>
+              <span class="chip">random</span><span class="chip">30%</span>
+            </div>
+          </div>
+          <div class="task-id">C4</div>
+        </div>
+        <div class="task-body">
+          Сделай hasKey = Math.random() < 0.3. Выведи hasKey в консоль.
+          <ul>
+            <li>Добавь console.log, чтобы увидеть результат.</li>
+            <li>Если не работает — прочитай ошибку и исправь.</li>
+          </ul>
+          <div class="answer-line">Готово? Отметь: [ ]</div>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-top">
+          <div>
+            <div class="task-title">Случайное событие 50/50</div>
+            <div class="chip-row" style="margin-top:6px;">
+  </script>
+</body>
+</html>

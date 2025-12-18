@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 7 — План урока (JS-2.1: параметры и default)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb;
+      --bg-card:#ffffff;
+      --bg-card-soft:#f8fafc;
+      --accent:#2563eb;
+      --accent-2:#38bdf8;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --text-main:#0f172a;
+      --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-lg:18px;
+      --radius-md:12px;
+      --radius-sm:10px;
+      --radius-pill:999px;
+    }
+
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main);
+      line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0;
+      display:flex; justify-content:center;
+    }
+
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px;
+      box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px;
+      position:relative; overflow:hidden;
+    }
+    .page::before{
+      content:""; position:absolute; inset:-25%;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.07), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.09), transparent 60%);
+      pointer-events:none; z-index:-2;
+    }
+    .page::after{
+      content:""; position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light; opacity:.22;
+      pointer-events:none; z-index:-1;
+    }
+
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:16px; color:#020617; }
+    .small{ font-size:12px; color:var(--text-main); }
+
+    .sub-title{
+      font-size:12px; text-transform:uppercase; letter-spacing:.16em;
+      color:var(--accent); font-weight:700; margin-bottom:8px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .sub-title::before{
+      content:""; width:18px; height:2px; border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      display:inline-block;
+    }
+
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px;
+      padding:18px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft);
+      background:rgba(248,250,252,.95);
+      font-size:11px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .grid-2{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:18px;
+      padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+
+    .section-title{
+      margin:18px 0 10px;
+      padding:10px 12px;
+      border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:linear-gradient(145deg,#f8fafc,#fff);
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+    }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px;
+      padding:12px;
+      overflow:auto;
+      white-space:pre;
+      margin-top:10px;
+    }
+
+    .note{
+      border-radius:18px;
+      border:1px solid rgba(34,197,94,.35);
+      background:rgba(240,253,244,.75);
+      padding:12px;
+      font-size:12px;
+      color:var(--text-main);
+      margin-top:10px;
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+
+    .step{
+      display:grid;
+      grid-template-columns: 56px 1fr;
+      gap:12px;
+      padding:10px;
+      border:1px dashed rgba(148,163,184,.65);
+      border-radius:12px;
+      background:rgba(255,255,255,.85);
+      margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px;
+      border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(239,246,255,.85);
+      font-weight:800;
+    }
+    .step .c p{ margin-top:6px; color:var(--text-muted); font-size:12px; }
+
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8);
+      border-radius:16px;
+      background:rgba(248,250,252,.85);
+      padding:12px;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color:var(--text-muted);
+      font-size:12px;
+    }
+
+    .pill{
+      display:inline-block;
+      padding:2px 10px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      font-size:11px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .list li{ margin:6px 0; }
+    .hr{ height:1px; background:linear-gradient(90deg, transparent, rgba(148,163,184,.75), transparent); margin:10px 0; }
+
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+
+    @media (max-width: 900px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+    @media print{
+      body{ background:#fff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::before,.page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="cover">
+    <h1>Урок 7 — JS-2.1: Параметры + значения по умолчанию</h1>
+    <h2>Сюжет: “умение настраивается” — сила, имя, режим, сообщение</h2>
+
+    <div class="tag-row">
+      <span class="tag">параметр</span>
+      <span class="tag">аргумент</span>
+      <span class="tag">default</span>
+      <span class="tag">цепочки</span>
+      <span class="tag">без массивов</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card small">
+        <div class="sub-title">Результат занятия</div>
+        <ul class="list" style="margin-left:18px;">
+          <li>Ребёнок отличает <b>параметр</b> (внутри function) и <b>аргумент</b> (при вызове).</li>
+          <li>Пишет 3 функции с параметрами (число, строка, два параметра).</li>
+          <li>Понимает <b>default</b>: функция работает даже без аргумента.</li>
+          <li>Использует результаты из урока 6 (return): параметры → вычисление → return.</li>
+          <li>Собирает мини-проект: “умный герой” (урон/лечение/сообщение/режим).</li>
+        </ul>
+        <div class="note small">
+          Методическая цель: дети перестают создавать “десятки функций под каждую мелочь” и учатся делать одну универсальную.
+        </div>
+      </div>
+
+      <div class="card gray small">
+        <div class="sub-title">Что подготовить педагогу</div>
+        <ul class="list" style="margin-left:18px;">
+          <li>Консоль/песочница + привычка: <b>сначала функция</b>, <b>потом вызовы</b>.</li>
+          <li>Заранее прописать “словарик”: параметр/аргумент/default.</li>
+          <li>Лёгкие числа для вычислений (2,3,5,10).</li>
+          <li>Фразы-якоря: “параметр — карман, аргумент — то, что положили”.</li>
+        </ul>
+        <div class="note warn small">
+          Важно: не превращать урок в “теорию слов”. Каждое слово — сразу в код и в результат.
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn primary" type="button" onclick="toggleAllDetails(true)">Открыть все блоки</button>
+      <button class="btn" type="button" onclick="toggleAllDetails(false)">Свернуть все блоки</button>
+    </div>
+
+    <div class="small" style="color:var(--text-muted); margin-top:8px;">
+      Печать A4. План педагога: подробная логика урока, речевые формулировки, типовые ошибки, варианты для сильных/слабых.
+    </div>
+  </div>
+
+  <div class="section-title">Структура урока по минутам</div>
+  <div class="card small">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:14%;">Время</th>
+          <th style="width:24%;">Блок</th>
+          <th style="width:62%;">Что делаем и что говорит педагог</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>0–6</b></td>
+          <td><b>Вход + повтор</b></td>
+          <td>
+            Повтор урока 6: return и переменная-буфер.<br>
+            <b>Педагог:</b> “Сегодня мы делаем функцию, которая умеет <b>меняться</b> от входных данных.”
+          </td>
+        </tr>
+        <tr>
+          <td><b>6–14</b></td>
+          <td><b>Параметр vs аргумент</b></td>
+          <td>
+            На доске: function greet(<b>name</b>) и вызов greet(<b>"Кеша"</b>).<br>
+            Проговорить формулу: “параметр внутри, аргумент снаружи”.
+          </td>
+        </tr>
+        <tr>
+          <td><b>14–26</b></td>
+          <td><b>Один параметр</b></td>
+          <td>
+            Функция damage(power): возвращает power*2.<br>
+            Дети пробуют power = 2, 5, 10.
+          </td>
+        </tr>
+        <tr>
+          <td><b>26–38</b></td>
+          <td><b>Два параметра</b></td>
+          <td>
+            Функция say(name, text): возвращает строку “name: text”.<br>
+            Дети меняют имя и сообщение. Учим порядок аргументов.
+          </td>
+        </tr>
+        <tr>
+          <td><b>38–48</b></td>
+          <td><b>Default</b></td>
+          <td>
+            Функция greet(name="друг"): вызов с аргументом и без аргумента.<br>
+            Обсудить: “default — запасной вариант”.
+          </td>
+        </tr>
+        <tr>
+          <td><b>48–56</b></td>
+          <td><b>Практика</b></td>
+          <td>
+            Серия мини-миссий: “настроить скорость”, “настроить урон”, “режим игры”.<br>
+            Сильным — 3 параметра (mode="hard").
+          </td>
+        </tr>
+        <tr>
+          <td><b>56–60</b></td>
+          <td><b>Фиксация</b></td>
+          <td>
+            Каждый называет: что такое параметр, аргумент, default + показывает 1 функцию.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Ключевые понятия (с детскими формулами)</div>
+  <div class="grid-3">
+    <div class="card small">
+      <div class="sub-title">Параметр</div>
+      Это “карман” внутри функции, куда прилетает значение.<br>
+      Пример: <span class="pill">function heal(amount)</span>
+      <div class="note small">Параметр — имя, которое живёт внутри функции.</div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Аргумент</div>
+      Это конкретное значение при вызове.<br>
+      Пример: <span class="pill">heal(10)</span>
+      <div class="note warn small">Аргумент — то, что мы передали (число/строку).</div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Значение по умолчанию</div>
+      Если аргумент не пришёл — берём запасной вариант.<br>
+      Пример: <span class="pill">name="друг"</span>
+      <div class="note small">Default = “на всякий случай”.</div>
+    </div>
+  </div>
+
+  <div class="section-title">Речь педагога: ввод (можно читать дословно)</div>
+  <div class="card small">
+    <div class="step">
+      <div class="n">A</div>
+      <div class="c">
+        <b>Педагог:</b> “В прошлый раз мы научились возвращать результат. Это как ‘умение отдаёт число’.”
+        <p>“Но если умение всегда одинаковое — скучно. Сегодня мы сделаем умение, которое меняется по настройкам.”</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">B</div>
+      <div class="c">
+        <b>Педагог:</b> “Параметр — это карман внутри функции. Аргумент — то, что ты кладёшь в карман при вызове.”
+        <p>“Сейчас вы увидите: одна функция — много разных результатов.”</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">C</div>
+      <div class="c">
+        <b>Педагог:</b> “А ещё у функции может быть запасной вариант — значение по умолчанию.”
+        <p>“Это как режим ‘авто’ — если ты не выбрал, игра выбрала сама.”</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Демо 1: один параметр + return</div>
+  <div class="grid-2">
+    <div class="card small">
+      <div class="sub-title">Код педагога</div>
+      <div class="code">function damage(power){
+  return power * 2;
+}
+
+let d1 = damage(2);
+let d2 = damage(5);
+let d3 = damage(10);
+
+console.log(d1, d2, d3);</div>
+      <div class="note small">Смысл: одна функция “урон”, но разные значения силы.</div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Разбор</div>
+      <ul class="list" style="margin-left:18px;">
+        <li>power — <b>параметр</b> (внутри функции)</li>
+        <li>2/5/10 — <b>аргументы</b> (при вызове)</li>
+        <li>return — отдаёт результат наружу</li>
+      </ul>
+      <div class="note warn small">Важно: не путать порядок: сначала function, потом вызовы.</div>
+    </div>
+  </div>
+
+  <div class="section-title">Демо 2: два параметра (порядок аргументов)</div>
+  <div class="grid-2">
+    <div class="card small">
+      <div class="sub-title">Код педагога</div>
+      <div class="code">function say(name, text){
+  return name + ": " + text;
+}
+
+console.log(say("Кеша", "я готов!"));
+console.log(say("Иннокентий", "погнали!"));</div>
+      <div class="note small">Учим: первый параметр — кто говорит, второй — что говорит.</div>
+    </div>
+    <div class="card small">
+      <div class="sub-title">Мини-правило</div>
+      <div class="note warn small">
+        Если ребёнок перепутал аргументы — результат “странный”. Это хороший повод объяснить, что порядок важен.
+      </div>
+      <div class="code">say("я готов!", "Кеша"); // получится наоборот</div>
+    </div>
+  </div>
+
+  <div class="section-title">Демо 3: default (значение по умолчанию)</div>
+  <div class="card small">
+    <div class="sub-title">Код педагога</div>
+    <div class="code">function greet(name = "друг"){
+  return "Привет, " + name + "!";
+}
+
+console.log(greet("Юра"));
+console.log(greet());</div>
+    <div class="note small">Второй вызов без аргумента — значит берём default.</div>
+  </div>
+
+  <div class="section-title">Практика: 6 мини-миссий (по нарастанию)</div>
+  <div class="card small">
+    <details open>
+      <summary><b>Миссия 1.</b> speed(mult)</summary>
+      <div class="hr"></div>
+      <div class="code">function speed(mult){
+  return 10 * mult;
+}</div>
+      <div class="note small">Проверка: speed(1), speed(2), speed(3).</div>
+    </details>
+
+    <details>
+      <summary><b>Миссия 2.</b> heal(amount)</summary>
+      <div class="hr"></div>
+      <div class="code">function heal(amount){
+  return amount + 5;
+}</div>
+      <div class="note warn small">Обсудить: “почему +5? это как бонус”.</div>
+    </details>
+
+    <details>
+      <summary><b>Миссия 3.</b> label(text)</summary>
+      <div class="hr"></div>
+      <div class="code">function label(text){
+  return "[SYSTEM] " + text;
+}</div>
+      <div class="note small">Тренируем строки, кавычки, плюс.</div>
+    </details>
+
+    <details>
+      <summary><b>Миссия 4.</b> damage(base, crit)</summary>
+      <div class="hr"></div>
+      <div class="code">function damage2(base, crit){
+  return base * crit;
+}</div>
+      <div class="note small">Проверка: damage2(10, 2) = 20.</div>
+    </details>
+
+    <details>
+      <summary><b>Миссия 5.</b> damage(base, crit=1)</summary>
+      <div class="hr"></div>
+      <div class="code">function damage3(base, crit = 1){
+  return base * crit;
+}</div>
+      <div class="note warn small">Ключ: crit можно не передавать.</div>
+    </details>
+
+    <details>
+      <summary><b>Миссия 6.</b> modeText(mode="easy")</summary>
+      <div class="hr"></div>
+      <div class="code">function modeText(mode = "easy"){
+  return "Режим: " + mode;
+}</div>
+      <div class="note small">Сильным: добавить if внутри и два разных текста.</div>
+    </details>
+  </div>
+
+  <div class="section-title">Мини-проект: “Умный герой” (скрипт урока)</div>
+  <div class="card small">
+    <div class="sub-title">Готовая база (для демонстрации)</div>
+    <div class="code">function damage(base, crit = 1){
+  return base * crit;
+}
+
+function heal(amount = 5){
+  return amount;
+}
+
+function say(name = "Герой", text = "готов!"){
+  return name + ": " + text;
+}
+
+function modeText(mode = "easy"){
+  return "Режим: " + mode;
+}
+
+// Сценарий (как будто игрок нажимает кнопки)
+let m = modeText("hard");
+let d = damage(10, 2);
+let h = heal(); // default
+let line = say("Кеша", "иду в бой!");
+
+console.log(m);
+console.log("Урон:", d);
+console.log("Лечение:", h);
+console.log(line);</div>
+    <div class="note warn small">Фишка: все функции “универсальные” — работают с аргументами и без.</div>
+  </div>
+
+  <div class="section-title">3 типовые ошибки + готовые фразы педагога</div>
+  <div class="grid-3">
+    <div class="card small">
+      <div class="sub-title">Ошибка 1: перепутали параметр и аргумент</div>
+      <b>Симптом:</b> ребёнок называет “10 — параметр”.<br>
+      <b>Фраза:</b> “Параметр живёт в function. 10 — это аргумент при вызове.”
+</body>
+</html>

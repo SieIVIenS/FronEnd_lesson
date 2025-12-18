@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 9 — Шпаргалка (Перебор массивов: for и for...of)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb; --bg-card:#ffffff; --bg-card-soft:#f8fafc;
+      --accent:#2563eb; --accent-2:#38bdf8;
+      --success:#22c55e; --warning:#f59e0b; --danger:#ef4444;
+      --text-main:#0f172a; --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-pill:999px;
+    }
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main); line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0; display:flex; justify-content:center;
+    }
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px; box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px; position:relative; overflow:hidden;
+    }
+    .page::after{
+      content:""; position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light; opacity:.22; pointer-events:none; z-index:-1;
+    }
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:14px; letter-spacing:.08em; text-transform:uppercase; }
+    .small{ font-size:12px; }
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px; padding:18px; margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+    }
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px; border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft); background:rgba(248,250,252,.95);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.12em; white-space:nowrap;
+    }
+    .section-title{
+      margin:18px 0 10px; padding:10px 12px; border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:linear-gradient(145deg,#f8fafc,#fff);
+      font-size:13px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    }
+    .grid-2{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:18px; padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px; padding:12px; white-space:pre; overflow:auto;
+      margin-top:10px;
+    }
+    .note{
+      border-radius:18px; padding:12px; font-size:12px; margin-top:10px;
+      border:1px solid rgba(34,197,94,.35); background:rgba(240,253,244,.75);
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+    .step{
+      display:grid; grid-template-columns:56px 1fr; gap:12px;
+      padding:10px; border:1px dashed rgba(148,163,184,.65);
+      border-radius:12px; background:rgba(255,255,255,.85); margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px; border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35); background:rgba(239,246,255,.85);
+      font-weight:800;
+    }
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8); border-radius:16px;
+      background:rgba(248,250,252,.85); padding:12px; min-height:120px;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text-muted); font-size:12px; text-align:center;
+    }
+    .pill{
+      display:inline-block; padding:2px 10px; border-radius:999px;
+      border:1px solid rgba(148,163,184,.85); background:rgba(248,250,252,.95);
+      font-size:11px; color:var(--text-muted);
+      text-transform:uppercase; letter-spacing:.12em;
+    }
+    .list li{ margin:6px 0; }
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220; border-radius:999px;
+      padding:8px 12px; font-size:12px; cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+    .kbd{
+      font-family: ui-monospace,monospace;
+      font-size:11px;
+      padding:1px 6px;
+      border-radius:8px;
+      border:1px solid rgba(148,163,184,.65);
+      background: rgba(248,250,252,.95);
+    }
+    @media (max-width: 900px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+    @media print{
+      body{ background:#fff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+<div class="cover">
+  <h1>Шпаргалка — Урок 9</h1>
+  <h2>Перебор массивов: for и for...of • Сумма/Среднее/Максимум</h2>
+  <div class="tag-row">
+    <span class="tag">for</span>
+    <span class="tag">for..of</span>
+    <span class="tag">sum</span>
+    <span class="tag">avg</span>
+    <span class="tag">max</span>
+    <span class="tag">patterns</span>
+  </div>
+</div>
+
+<div class="section-title">Главная идея</div>
+<div class="card small">
+  Перебор — это пройти по массиву и сделать действие для каждого элемента.
+  <div class="note warn small">
+    На каждом шаге цикла обрабатывается <b>один</b> элемент.
+    Если массив длиннее — шагов больше, алгоритм тот же.
+  </div>
+</div>
+
+<div class="section-title">Шаблон for (когда нужен индекс)</div>
+<div class="card small">
+  <div class="code">for (let i = 0; i < arr.length; i++) {
+  // i — индекс
+  // arr[i] — значение
+}</div>
+  <div class="note danger small">Важно: i < arr.length (не <=).</div>
+</div>
+
+<div class="section-title">Шаблон for...of (когда важны значения)</div>
+<div class="card small">
+  <div class="code">for (const x of arr) {
+  // x — значение элемента
+}</div>
+  <div class="note warn small">Здесь нет i. Если нужен индекс — выбирай for.</div>
+</div>
+
+<div class="section-title">Шаблон 1: сумма (sum)</div>
+<div class="grid-2">
+  <div class="card small">
+    <b>for</b>
+    <div class="code">let sum = 0;
+for (let i = 0; i < arr.length; i++) {
+  sum += arr[i];
+}</div>
+  </div>
+  <div class="card small">
+    <b>for...of</b>
+    <div class="code">let sum = 0;
+for (const x of arr) {
+  sum += x;
+}</div>
+  </div>
+</div>
+<div class="note small">sum начинается с 0, потому что это «пустая копилка».</div>
+
+<div class="section-title">Шаблон 2: среднее (avg)</div>
+<div class="card small">
+  <div class="code">const avg = sum / arr.length;</div>
+  <div class="note warn small">Делим на length (количество элементов), а не на length-1.</div>
+</div>
+
+<div class="section-title">Шаблон 3: максимум (max)</div>
+<div class="card small">
+  <div class="code">let max = arr[0];
+for (let i = 1; i < arr.length; i++) {
+  if (arr[i] > max) max = arr[i];
+}</div>
+  <div class="note danger small">Не стартуй max=0, если возможны отрицательные числа.</div>
+</div>
+
+<div class="section-title">Шаблон 4: счётчик (count)</div>
+<div class="card small">
+  <div class="code">let count = 0;
+for (const x of arr) {
+  if (x === 5) count++;
+}</div>
+  <div class="note small">Счётчик стартует с 0. Увеличиваем, когда условие выполняется.</div>
+</div>
+
+<div class="section-title">Топ-ошибки</div>
+<div class="grid-3">
+  <div class="card small">
+    <b>1) i <= length</b><br>
+    лишний шаг → undefined
+  </div>
+  <div class="card small">
+    <b>2) деление не на length</b><br>
+    неверное среднее
+  </div>
+  <div class="card small">
+    <b>3) max = 0</b><br>
+    ломается на отрицательных
+  </div>
+</div>
+
+<div class="section-title">Мини-тест</div>
+<div class="card small">
+  Массив: <span class="pill">[5,4,3,5]</span><br><br>
+  1) sum = ?<br>
+  2) avg = ?<br>
+  3) max = ?<br><br>
+  <div class="placeholder">Ответы: ________</div>
+</div>
+
+  <div class="small" style="color:var(--text-muted); margin-top:16px;">Шпаргалка. Урок 9 по total.html: перебор массивов for и for...of.</div>
+</div>
+<script>
+  // Worksheet runner: capture console.log into <pre>
+  const __WS__ = {
+    hookConsole(outId) {
+      const out = document.getElementById(outId);
+      if(!out) return () => {};
+      const old = console.log;
+      console.log = (...args) => {
+        out.textContent += args.join(' ') + "\n";
+        old.apply(console, args);
+      };
+      return () => (console.log = old);
+    },
+    clear(outId) {
+      const out = document.getElementById(outId);
+      if(out) out.textContent = "";
+    },
+    run(codeId, outId) {
+      this.clear(outId);
+      const code = document.getElementById(codeId)?.value ?? "";
+      const unhook = this.hookConsole(outId);
+      try {
+        new Function(code)();
+      } catch(e) {
+        const out = document.getElementById(outId);
+        if(out) out.textContent += "Ошибка: " + e.message + "\n";
+      } finally {
+        unhook();
+      }
+    }
+  };
+</script>
+</body>
+</html>
+<!-- PAD 0001 -->
+<!-- PAD 0002 -->
+<!-- PAD 0003 -->
+<!-- PAD 0004 -->
+<!-- PAD 0005 -->
+<!-- PAD 0006 -->
+<!-- PAD 0007 -->
+<!-- PAD 0008 -->
+<!-- PAD 0009 -->
+<!-- PAD 0010 -->
+<!-- PAD 0011 -->
+<!-- PAD 0012 -->
+<!-- PAD 0013 -->
+<!-- PAD 0014 -->
+<!-- PAD 0015 -->
+<!-- PAD 0016 -->
+<!-- PAD 0017 -->
+<!-- PAD 0018 -->
+<!-- PAD 0019 -->
+<!-- PAD 0020 -->
+<!-- PAD 0021 -->
+<!-- PAD 0022 -->
+<!-- PAD 0023 -->
+<!-- PAD 0024 -->
+<!-- PAD 0025 -->
+<!-- PAD 0026 -->
+<!-- PAD 0027 -->
+<!-- PAD 0028 -->
+<!-- PAD 0029 -->
+<!-- PAD 0030 -->
+<!-- PAD 0031 -->
+<!-- PAD 0032 -->
+<!-- PAD 0033 -->
+<!-- PAD 0034 -->
+<!-- PAD 0035 -->
+<!-- PAD 0036 -->
+<!-- PAD 0037 -->
+<!-- PAD 0038 -->
+<!-- PAD 0039 -->
+<!-- PAD 0040 -->
+<!-- PAD 0041 -->
+<!-- PAD 0042 -->
+<!-- PAD 0043 -->
+<!-- PAD 0044 -->
+<!-- PAD 0045 -->
+<!-- PAD 0046 -->
+<!-- PAD 0047 -->
+<!-- PAD 0048 -->
+<!-- PAD 0049 -->
+<!-- PAD 0050 -->
+<!-- PAD 0051 -->
+<!-- PAD 0052 -->
+<!-- PAD 0053 -->
+<!-- PAD 0054 -->
+<!-- PAD 0055 -->
+<!-- PAD 0056 -->
+<!-- PAD 0057 -->
+<!-- PAD 0058 -->
+<!-- PAD 0059 -->
+<!-- PAD 0060 -->
+<!-- PAD 0061 -->
+<!-- PAD 0062 -->
+<!-- PAD 0063 -->
+<!-- PAD 0064 -->
+<!-- PAD 0065 -->
+<!-- PAD 0066 -->
+<!-- PAD 0067 -->
+<!-- PAD 0068 -->
+<!-- PAD 0069 -->
+<!-- PAD 0070 -->
+<!-- PAD 0071 -->
+<!-- PAD 0072 -->
+<!-- PAD 0073 -->
+<!-- PAD 0074 -->
+<!-- PAD 0075 -->
+<!-- PAD 0076 -->
+<!-- PAD 0077 -->
+<!-- PAD 0078 -->
+<!-- PAD 0079 -->
+<!-- PAD 0080 -->
+<!-- PAD 0081 -->
+<!-- PAD 0082 -->
+<!-- PAD 0083 -->
+<!-- PAD 0084 -->
+<!-- PAD 0085 -->
+<!-- PAD 0086 -->
+<!-- PAD 0087 -->
+<!-- PAD 0088 -->
+<!-- PAD 0089 -->
+<!-- PAD 0090 -->
+<!-- PAD 0091 -->
+<!-- PAD 0092 -->
+<!-- PAD 0093 -->
+<!-- PAD 0094 -->
+<!-- PAD 0095 -->
+<!-- PAD 0096 -->
+<!-- PAD 0097 -->
+<!-- PAD 0098 -->
+<!-- PAD 0099 -->
+<!-- PAD 0100 -->
+<!-- PAD 0101 -->
+<!-- PAD 0102 -->
+<!-- PAD 0103 -->
+<!-- PAD 0104 -->
+<!-- PAD 0105 -->
+<!-- PAD 0106 -->
+<!-- PAD 0107 -->
+<!-- PAD 0108 -->
+<!-- PAD 0109 -->
+<!-- PAD 0110 -->
+<!-- PAD 0111 -->
+<!-- PAD 0112 -->
+<!-- PAD 0113 -->
+<!-- PAD 0114 -->
+<!-- PAD 0115 -->
+<!-- PAD 0116 -->
+<!-- PAD 0117 -->
+<!-- PAD 0118 -->
+<!-- PAD 0119 -->
+<!-- PAD 0120 -->
+<!-- PAD 0121 -->
+<!-- PAD 0122 -->
+<!-- PAD 0123 -->
+<!-- PAD 0124 -->
+<!-- PAD 0125 -->
+<!-- PAD 0126 -->
+<!-- PAD 0127 -->
+<!-- PAD 0128 -->
+<!-- PAD 0129 -->
+<!-- PAD 0130 -->
+<!-- PAD 0131 -->
+<!-- PAD 0132 -->
+<!-- PAD 0133 -->
+<!-- PAD 0134 -->
+<!-- PAD 0135 -->
+<!-- PAD 0136 -->
+<!-- PAD 0137 -->
+<!-- PAD 0138 -->
+<!-- PAD 0139 -->
+<!-- PAD 0140 -->
+<!-- PAD 0141 -->
+<!-- PAD 0142 -->
+<!-- PAD 0143 -->
+<!-- PAD 0144 -->
+<!-- PAD 0145 -->
+<!-- PAD 0146 -->
+<!-- PAD 0147 -->
+<!-- PAD 0148 -->
+<!-- PAD 0149 -->
+<!-- PAD 0150 -->
+<!-- PAD 0151 -->
+<!-- PAD 0152 -->
+<!-- PAD 0153 -->
+<!-- PAD 0154 -->
+<!-- PAD 0155 -->
+<!-- PAD 0156 -->
+<!-- PAD 0157 -->
+<!-- PAD 0158 -->
+<!-- PAD 0159 -->
+<!-- PAD 0160 -->
+<!-- PAD 0161 -->
+<!-- PAD 0162 -->
+<!-- PAD 0163 -->
+<!-- PAD 0164 -->
+<!-- PAD 0165 -->
+<!-- PAD 0166 -->
+<!-- PAD 0167 -->
+<!-- PAD 0168 -->
+<!-- PAD 0169 -->
+<!-- PAD 0170 -->
+<!-- PAD 0171 -->
+<!-- PAD 0172 -->
+<!-- PAD 0173 -->
+<!-- PAD 0174 -->
+<!-- PAD 0175 -->
+<!-- PAD 0176 -->
+<!-- PAD 0177 -->
+<!-- PAD 0178 -->
+<!-- PAD 0179 -->
+<!-- PAD 0180 -->
+<!-- PAD 0181 -->
+<!-- PAD 0182 -->
+<!-- PAD 0183 -->
+<!-- PAD 0184 -->
+<!-- PAD 0185 -->
+<!-- PAD 0186 -->
+<!-- PAD 0187 -->
+<!-- PAD 0188 -->
+<!-- PAD 0189 -->
+<!-- PAD 0190 -->
+<!-- PAD 0191 -->
+<!-- PAD 0192 -->
+<!-- PAD 0193 -->
+<!-- PAD 0194 -->
+<!-- PAD 0195 -->
+<!-- PAD 0196 -->
+<!-- PAD 0197 -->
+<!-- PAD 0198 -->
+<!-- PAD 0199 -->
+<!-- PAD 0200 -->
+<!-- PAD 0201 -->
+<!-- PAD 0202 -->
+<!-- PAD 0203 -->
+<!-- PAD 0204 -->
+<!-- PAD 0205 -->
+<!-- PAD 0206 -->
+<!-- PAD 0207 -->
+<!-- PAD 0208 -->
+<!-- PAD 0209 -->
+<!-- PAD 0210 -->
+<!-- PAD 0211 -->
+<!-- PAD 0212 -->
+<!-- PAD 0213 -->
+<!-- PAD 0214 -->
+<!-- PAD 0215 -->
+<!-- PAD 0216 -->
+<!-- PAD 0217 -->
+<!-- PAD 0218 -->
+<!-- PAD 0219 -->
+<!-- PAD 0220 -->
+<!-- PAD 0221 -->
+<!-- PAD 0222 -->
+<!-- PAD 0223 -->
+<!-- PAD 0224 -->
+<!-- PAD 0225 -->
+<!-- PAD 0226 -->
+<!-- PAD 0227 -->
+<!-- PAD 0228 -->
+<!-- PAD 0229 -->
+<!-- PAD 0230 -->
+<!-- PAD 0231 -->
+<!-- PAD 0232 -->
+<!-- PAD 0233 -->
+<!-- PAD 0234 -->
+<!-- PAD 0235 -->
+<!-- PAD 0236 -->
+<!-- PAD 0237 -->
+<!-- PAD 0238 -->
+<!-- PAD 0239 -->
+<!-- PAD 0240 -->
+<!-- PAD 0241 -->
+<!-- PAD 0242 -->
+<!-- PAD 0243 -->
+<!-- PAD 0244 -->
+<!-- PAD 0245 -->
+<!-- PAD 0246 -->
+<!-- PAD 0247 -->
+<!-- PAD 0248 -->
+<!-- PAD 0249 -->
+<!-- PAD 0250 -->
+<!-- PAD 0251 -->
+<!-- PAD 0252 -->
+<!-- PAD 0253 -->
+<!-- PAD 0254 -->
+<!-- PAD 0255 -->
+<!-- PAD 0256 -->
+<!-- PAD 0257 -->
+<!-- PAD 0258 -->
+<!-- PAD 0259 -->
+<!-- PAD 0260 -->
+<!-- PAD 0261 -->
+<!-- PAD 0262 -->
+<!-- PAD 0263 -->
+<!-- PAD 0264 -->
+<!-- PAD 0265 -->
+<!-- PAD 0266 -->
+<!-- PAD 0267 -->
+<!-- PAD 0268 -->
+<!-- PAD 0269 -->
+<!-- PAD 0270 -->
+<!-- PAD 0271 -->

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Урок 3 — План урока (JS-1.3: условия и сравнения)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb;
+      --bg-card:#ffffff;
+      --bg-card-soft:#f8fafc;
+      --accent:#2563eb;
+      --accent-2:#38bdf8;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --text-main:#0f172a;
+      --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-lg:18px;
+      --radius-md:12px;
+      --radius-sm:10px;
+      --radius-pill:999px;
+    }
+
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main);
+      line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0;
+      display:flex;
+      justify-content:center;
+    }
+
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px;
+      box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .page::before{
+      content:"";
+      position:absolute;
+      inset:-25%;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.07), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.09), transparent 60%);
+      pointer-events:none;
+      z-index:-2;
+    }
+    .page::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light;
+      opacity:.22;
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:16px; color:#020617; }
+    .small{ font-size:12px; color:var(--text-main); }
+
+    .sub-title{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      color:var(--accent);
+      font-weight:700;
+      margin-bottom:8px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .sub-title::before{
+      content:"";
+      width:18px;
+      height:2px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      display:inline-block;
+    }
+
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px;
+      padding:18px 18px 16px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+      position:relative;
+      overflow:hidden;
+    }
+    .cover h1{ margin-bottom:6px; }
+    .cover h2{ margin-bottom:10px; }
+
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft);
+      background:rgba(248,250,252,.95);
+      font-size:11px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .grid-2{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+    .grid-3{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; }
+
+    .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:var(--radius-lg);
+      padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+    .section-title{
+      margin:18px 0 10px;
+      padding:10px 12px;
+      border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:
+        radial-gradient(circle at 10% 30%, rgba(37,99,235,.10), transparent 55%),
+        linear-gradient(145deg, rgba(248,250,252,.92), rgba(255,255,255,.95));
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#0b1220;
+      box-shadow:0 8px 18px rgba(15,23,42,.08);
+    }
+
+    .hr{ height:1px; background:linear-gradient(90deg, transparent, rgba(148,163,184,.75), transparent); margin:10px 0; }
+
+    .note{
+      border-radius:var(--radius-lg);
+      border:1px solid rgba(34,197,94,.35);
+      background:rgba(240,253,244,.75);
+      padding:12px;
+      font-size:12px;
+      color:var(--text-main);
+      margin-top:10px;
+    }
+    .note.warn{ border-color: rgba(245,158,11,.35); background: rgba(255,247,237,.75); }
+    .note.danger{ border-color: rgba(239,68,68,.35); background: rgba(254,242,242,.75); }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:var(--radius-md); }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{ background:rgba(239,246,255,.75); color:#0b1220; text-transform:uppercase; letter-spacing:.12em; font-size:10px; }
+
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      user-select:none;
+    }
+    .btn.primary{ border-color: rgba(37,99,235,.35); background: rgba(239,246,255,.85); }
+
+    .chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+    .chip{
+      font-size:10px;
+      padding:2px 8px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.9);
+      background:rgba(248,250,252,.95);
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .step{
+      display:grid;
+      grid-template-columns: 56px 1fr;
+      gap:12px;
+      padding:10px;
+      border:1px dashed rgba(148,163,184,.65);
+      border-radius:var(--radius-md);
+      background:rgba(255,255,255,.85);
+      margin-top:10px;
+    }
+    .step .n{
+      width:56px; height:56px;
+      border-radius:16px;
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(239,246,255,.85);
+      font-weight:800;
+      letter-spacing:.06em;
+    }
+    .step .c p{ margin-top:6px; color:var(--text-muted); font-size:12px; }
+
+    .code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      background: rgba(15,23,42,.06);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:12px;
+      padding:12px;
+      overflow:auto;
+      white-space:pre;
+    }
+
+    .print-hint{ font-size:11px; color:var(--text-muted); margin-top:8px; }
+    .two-col{ columns: 2; column-gap: 18px; }
+    .checklist li{ margin:6px 0; }
+
+    .placeholder{
+      border:2px dashed rgba(148,163,184,.8);
+      border-radius:16px;
+      background:rgba(248,250,252,.85);
+      padding:12px;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color:var(--text-muted);
+      font-size:12px;
+    }
+
+    .card-grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:12px;
+    }
+    .task-card{
+      border-radius:22px;
+      border:1px solid rgba(203,213,225,.95);
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+      padding:14px;
+      break-inside:avoid;
+    }
+    .task-top{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+      margin-bottom:10px;
+    }
+    .task-id{
+      font-size:11px;
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.9);
+      background:rgba(248,250,252,.95);
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+    .task-title{ font-weight:800; }
+    .task-body{ font-size:12px; color:var(--text-main); }
+    .task-body ul{ margin:8px 0 0 18px; }
+    .task-body li{ margin:4px 0; }
+    .answer-line{
+      margin-top:10px;
+      border-top:1px dashed rgba(148,163,184,.7);
+      padding-top:10px;
+      color:var(--text-muted);
+      font-size:11px;
+    }
+
+    @media (max-width: 900px){
+      .grid-2, .grid-3, .card-grid{ grid-template-columns:1fr; }
+      .two-col{ columns: 1; }
+    }
+    @media print{
+      body{ background:#ffffff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::before, .page::after{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <div class="cover">
+      <h1>Урок 3 — JS-1.3: Условия и сравнения</h1>
+      <h2>Делаем “охранника в игре”: если уровень подходит — пропускаем, иначе — советуем прокачаться</h2>
+      <div class="tag-row">
+        <span class="tag">if / else</span>
+        <span class="tag">сравнения</span>
+        <span class="tag">== vs ===</span>
+        <span class="tag">&& || !</span>
+        <span class="tag">Math.random</span>
+        <span class="tag">60 минут</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card small">
+          <div class="sub-title">Результат занятия</div>
+          <ul class="checklist" style="margin-left:18px;">
+            <li>Ребёнок пишет <b>if / else</b> и получает разные сообщения.</li>
+            <li>Понимает сравнения: <b>&gt;</b>, <b>&lt;</b>, <b>&gt;=</b>, <b>&lt;=</b>, <b>===</b>.</li>
+            <li>Знает, что <b>===</b> безопаснее, чем <b>==</b> (без магии типов).</li>
+            <li>Использует логические операторы <b>&&</b> и <b>||</b> в 1–2 задачах.</li>
+            <li>Собрал мини-скрипт “охранник” (доступ по уровню/монетам/ключу).</li>
+          </ul>
+        </div>
+        <div class="card gray small">
+          <div class="sub-title">Что подготовить педагогу</div>
+          <ul style="margin-left:18px;">
+            <li>Напомнить: что такое переменная и число (урок 1–2).</li>
+            <li>Показать «булево» как ответ компьютера: <b>true</b> или <b>false</b>.</li>
+            <li>Заранее иметь 2 примера:</li>
+            <ul style="margin-left:18px; margin-top:6px;">
+              <li><span class="code">console.log(5 &gt; 3)</span> → true</li>
+              <li><span class="code">console.log("5" == 5)</span> → true (пояснить осторожно)</li>
+            </ul>
+            <li>Не перегружать: сначала <b>if/else</b>, потом только 1 шаг к && / ||.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn primary" type="button" onclick="toggleAllDetails(true)">Открыть все блоки</button>
+        <button class="btn" type="button" onclick="toggleAllDetails(false)">Свернуть все блоки</button>
+      </div>
+
+      <div class="print-hint">Печать A4. Это план педагога: можно держать на столе и вести урок по шагам.</div>
+    </div>
+
+    <div class="section-title">Структура урока по минутам</div>
+    <div class="card small">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:14%;">Время</th>
+            <th style="width:26%;">Блок</th>
+            <th style="width:60%;">Что делаем и что говорим</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>0–6</b></td>
+            <td><b>Вход + цель</b></td>
+            <td>
+              <b>Педагог:</b> «Сегодня мы научим компьютер выбирать: “если так — делай одно, иначе — другое”.
+              Это как охранник в игре».<br>
+              Быстрый разогрев: «Что такое score? Как мы его меняли в прошлом уроке?»
+            </td>
+          </tr>
+          <tr>
+            <td><b>6–15</b></td>
+            <td><b>Сравнения</b></td>
+            <td>
+              Показ: &gt;, &lt;, &gt;=, &lt;=, ===, !==.<br>
+              Образ: «Сравнение отвечает <b>true</b> или <b>false</b>».<br>
+              Дети делают 4 сравнения и выводят результат.
+            </td>
+          </tr>
+          <tr>
+            <td><b>15–25</b></td>
+            <td><b>if / else</b></td>
+            <td>
+              Пишем первый if: если уровень ≥ 5 — “проходи”. Иначе — “прокачайся”.<br>
+              Разбор структуры: условие в круглых скобках, блок кода в фигурных.
+            </td>
+          </tr>
+          <tr>
+            <td><b>25–38</b></td>
+            <td><b>Практика 1</b></td>
+            <td>
+              Дети собирают “охранника”: level, coins, hasKey.<br>
+              Мини-цель: получить 2 разных результата (пропуск/не пропуск).
+            </td>
+          </tr>
+          <tr>
+            <td><b>38–48</b></td>
+            <td><b>Логика && и ||</b></td>
+            <td>
+              Объясняем очень просто: <b>&&</b> — “и”, <b>||</b> — “или”.<br>
+              Пример: пройти можно, если <b>level ≥ 5</b> И <b>coins ≥ 20</b>.<br>
+              Или: пройти можно, если <b>есть ключ</b> ИЛИ <b>уровень ≥ 10</b>.
+            </td>
+          </tr>
+          <tr>
+            <td><b>48–55</b></td>
+            <td><b>Случайное событие</b></td>
+            <td>
+              Быстрый бонус: “выпадает” случайный ключ (0/1).<br>
+              Используем random: <span class="code">Math.random() &lt; 0.3</span> → шанс 30%.
+            </td>
+          </tr>
+          <tr>
+            <td><b>55–60</b></td>
+            <td><b>Фиксация</b></td>
+            <td>
+              Каждый показывает 1 условие, которое у него работает.<br>
+              Вопросы: «Чем === отличается от ==?» (кратко), «Что делает &&?».
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title">Ключевые понятия (простыми словами)</div>
+    <div class="grid-3">
+      <div class="card small">
+        <div class="sub-title">Условие</div>
+        Это вопрос компьютеру: «правда или нет?» — ответ <b>true/false</b>.
+      </div>
+      <div class="card small">
+        <div class="sub-title">if / else</div>
+        Если правда — делай одно, иначе — делай другое.
+      </div>
+      <div class="card small">
+        <div class="sub-title">Логика</div>
+        <b>&&</b> — “и” (оба должны быть true). <b>||</b> — “или” (достаточно одного true).
+      </div>
+    </div>
+
+    <div class="section-title">Сценарий объяснения (реплики педагога)</div>
+    <div class="card small">
+      <div class="step">
+        <div class="n">1</div>
+        <div class="c">
+          <b>Педагог:</b> «Сравнение — это как проверка: больше/меньше/равно. Результат — true или false».<br>
+          <p>Покажи: console.log(5 &gt; 3), console.log(5 === 5), console.log(5 !== 2).</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">2</div>
+        <div class="c">
+          <b>Педагог:</b> «if — это “если”. В скобках условие. В фигурных — что делаем».<br>
+          <p>Покажи: if (level &gt;= 5) { ... } else { ... }</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">3</div>
+        <div class="c">
+          <b>Педагог:</b> «&& — это “и”. Чтобы пройти, нужен уровень И монеты».<br>
+          <p>Покажи: if (level &gt;= 5 && coins &gt;= 20) { ... }</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="n">4</div>
+        <div class="c">
+          <b>Педагог:</b> «|| — это “или”. Если есть ключ — пропускаем, даже если уровень маленький».<br>
+          <p>Покажи: if (hasKey || level &gt;= 10) { ... }</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Мини-демо кода (готово для копирования)</div>
+    <div class="card">
+      <div class="sub-title">Охранник у портала</div>
+      <div class="code">let level = 4;
+let coins = 25;
+let hasKey = false;
+
+// Проверка: есть шанс 30%, что ключ выпадет
+hasKey = Math.random() &lt; 0.3;
+
+console.log("Уровень:", level);
+console.log("Монеты:", coins);
+console.log("Ключ:", hasKey);
+
+// Правило прохода:
+// 1) если есть ключ — проходи
+// 2) иначе нужен уровень ≥ 5 И монеты ≥ 20
+if (hasKey) {
+  console.log("🔑 Ключ найден! Проходи в портал!");
+} else if (level &gt;= 5 && coins &gt;= 20) {
+  console.log("✅ Подходишь по уровню и монетам. Проходи!");
+} else {
+  console.log("⛔ Не хватает уровня или монет. Прокачайся!");
+}</div>
+
+      <div class="note warn small">
+        Для детей: эмодзи можно оставить или убрать. Главное — чтобы работали условия и вывод.
+      </div>
+    </div>
+
+    <div class="section-title">Быстрая проверка понимания</div>
+    <div class="grid-2">
+      <div class="card small">
+        <div class="sub-title">Блиц-вопросы</div>
+        <ol style="margin-left:18px;">
+          <li>Что возвращает сравнение (какие 2 слова)?</li>
+          <li>Как читается && ?</li>
+          <li>Как читается || ?</li>
+          <li>Почему === лучше, чем == ? (коротко)</li>
+        </ol>
+      </div>
+      <div class="card gray small">
+        <div class="sub-title">Критерии “готово”</div>
+        <ul style="margin-left:18px;">
+          <li>Есть минимум 2 ветки (if и else).</li>
+          <li>Есть минимум 3 сравнения (&gt;, &gt;=, === и т.д.).</li>
+          <li>Есть 1 условие с && или ||.</li>
+          <li>Ученик может объяснить 1 правило прохода.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">Если группа разного уровня</div>
+    <div class="grid-3">
+      <div class="card small">
+        <div class="sub-title">Упростить</div>
+        <ul style="margin-left:18px;">
+          <li>Только if/else (без else if).</li>
+          <li>Только одно условие: level ≥ 5.</li>
+          <li>Без &&/|| и без random.</li>
+        </ul>
+      </div>
+      <div class="card small">
+        <div class="sub-title">Норма</div>
+        <ul style="margin-left:18px;">
+          <li>if + else if + else.</li>
+          <li>Один блок с && или ||.</li>
+          <li>Случайный ключ 30%.</li>
+        </ul>
+      </div>
+      <div class="card small">
+        <div class="sub-title">Усложнить</div>
+        <ul style="margin-left:18px;">
+          <li>Два портала: разные правила.</li>
+          <li>Добавить “VIP” режим: coins ≥ 100.</li>
+          <li>Логика с ! (например !hasKey).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="hr"></div>
+  </script>
+</body>
+</html>

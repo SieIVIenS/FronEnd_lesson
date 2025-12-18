@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Карта курса Front-end для детей — 60 занятий (JS → jQuery → Bootstrap → React)</title>
+  <style>
+    :root{
+      --bg-page:#f4f7fb;
+      --bg-card:#ffffff;
+      --bg-card-soft:#f8fafc;
+      --accent:#2563eb;
+      --accent-soft:rgba(37,99,235,.10);
+      --accent-2:#38bdf8;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --text-main:#0f172a;
+      --text-muted:#64748b;
+      --border-soft:#e2e8f0;
+      --border-strong:rgba(148,163,184,.95);
+      --shadow-soft:0 12px 35px rgba(15,23,42,.12);
+      --shadow-lift:0 10px 0 rgba(15,23,42,.08);
+      --radius-lg:18px;
+      --radius-md:12px;
+      --radius-sm:10px;
+      --radius-pill:999px;
+    }
+
+    @page{ size:A4; margin:14mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+
+    body{
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text-main);
+      line-height:1.5;
+      background:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.10), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.12), transparent 60%),
+        radial-gradient(circle at 20% 95%, rgba(34,197,94,.10), transparent 55%),
+        linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 55%, #e5edf8 100%);
+      padding:30px 0;
+      display:flex;
+      justify-content:center;
+    }
+
+    .page{
+      width:min(1160px,100%);
+      background:var(--bg-card);
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:24px;
+      box-shadow:var(--shadow-soft);
+      padding:24px 26px 28px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .page::before{
+      content:"";
+      position:absolute;
+      inset:-25%;
+      background-image:
+        radial-gradient(circle at 0 0, rgba(37,99,235,.07), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(56,189,248,.09), transparent 60%);
+      pointer-events:none;
+      z-index:-2;
+    }
+    .page::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
+      background-size:100% 30px, 32px 100%;
+      mix-blend-mode:soft-light;
+      opacity:.22;
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    h1{ font-size:24px; letter-spacing:.06em; text-transform:uppercase; color:#020617; }
+    h2{ font-size:13px; color:var(--text-muted); font-weight:600; }
+    h3{ font-size:16px; color:#020617; }
+    .small{ font-size:12px; color:var(--text-main); }
+
+    .sub-title{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      color:var(--accent);
+      font-weight:700;
+      margin-bottom:8px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .sub-title::before{
+      content:"";
+      width:18px;
+      height:2px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      display:inline-block;
+    }
+
+    .cover{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:22px;
+      padding:18px 18px 16px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow-lift);
+      position:relative;
+      overflow:hidden;
+    }
+    .cover h1{ margin-bottom:6px; }
+    .cover h2{ margin-bottom:10px; }
+
+    .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .tag{
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid var(--border-soft);
+      background:rgba(248,250,252,.95);
+      font-size:11px;
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .meta-grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+      margin-top:6px;
+    }
+    .grid-2{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:12px;
+    }
+    .grid-3{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:12px;
+    }
+
+    .meta-card, .card{
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      border:1px solid rgba(203,213,225,.95);
+      border-radius:var(--radius-lg);
+      padding:12px;
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+    }
+    .card.gray{ background:rgba(239,246,255,.55); border-color:rgba(37,99,235,.20); }
+
+    .section-title{
+      margin:18px 0 10px;
+      padding:10px 12px;
+      border-radius:20px;
+      border:1px solid rgba(148,163,184,.75);
+      background:
+        radial-gradient(circle at 10% 30%, rgba(37,99,235,.10), transparent 55%),
+        linear-gradient(145deg, rgba(248,250,252,.92), rgba(255,255,255,.95));
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#0b1220;
+      box-shadow:0 8px 18px rgba(15,23,42,.08);
+    }
+
+    /* ===== Accordion lessons ===== */
+    details.lesson{
+      margin:12px 0;
+      border-radius:22px;
+      border:1px solid rgba(203,213,225,.95);
+      background:linear-gradient(145deg,var(--bg-card-soft),#ffffff);
+      box-shadow:0 10px 24px rgba(15,23,42,.08);
+      overflow:hidden;
+    }
+    details.lesson summary{
+      list-style:none;
+      cursor:pointer;
+      padding:14px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    details.lesson summary::-webkit-details-marker{ display:none; }
+
+    .lesson-left{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:0;
+    }
+    .lesson-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .num{
+      font-size:11px;
+      padding:3px 10px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.9);
+      background:rgba(248,250,252,.95);
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+    .lesson-title h3{ margin:0; }
+
+    .pill-row{ display:flex; flex-wrap:wrap; gap:6px; }
+    .pill{
+      font-size:10px;
+      padding:2px 8px;
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.9);
+      background:rgba(248,250,252,.95);
+      color:var(--text-muted);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      white-space:nowrap;
+    }
+
+    .lesson-meta{
+      min-width:220px;
+      max-width:280px;
+      background:rgba(239,246,255,.75);
+      border:1px solid rgba(37,99,235,.30);
+      border-radius:var(--radius-md);
+      padding:10px 10px 9px;
+      font-size:11px;
+      color:var(--text-muted);
+    }
+
+    .lesson-body{
+      padding:0 14px 14px;
+    }
+
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+      margin:10px 0 0;
+    }
+    .box{
+      background:#ffffff;
+      border:1px solid rgba(148,163,184,.65);
+      border-radius:var(--radius-md);
+      padding:10px;
+      box-shadow:0 8px 18px rgba(15,23,42,.06);
+    }
+    .box ul{ margin:8px 0 0 18px; }
+    .box li{ margin:4px 0; }
+
+    .note{
+      border-radius:var(--radius-lg);
+      border:1px solid rgba(34,197,94,.35);
+      background:rgba(240,253,244,.75);
+      padding:12px;
+      font-size:12px;
+      color:var(--text-main);
+      margin-top:10px;
+    }
+
+    .note.warn{
+      border-color: rgba(245,158,11,.35);
+      background: rgba(255,247,237,.75);
+    }
+
+    .hr{
+      height:1px;
+      background:linear-gradient(90deg, transparent, rgba(148,163,184,.75), transparent);
+      margin:10px 0;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .btn{
+      border:1px solid rgba(148,163,184,.85);
+      background:rgba(248,250,252,.95);
+      color:#0b1220;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(15,23,42,.08);
+      transition: transform .08s ease;
+      user-select:none;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      border-color: rgba(37,99,235,.35);
+      background: rgba(239,246,255,.85);
+    }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:var(--radius-md); }
+    th,td{ padding:8px 9px; border:1px solid rgba(203,213,225,.95); vertical-align:top; font-size:12px; }
+    th{
+      background:rgba(239,246,255,.75);
+      color:#0b1220;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-size:10px;
+    }
+
+    @media (max-width: 900px){
+      .grid-2, .kpi, .meta-grid{ grid-template-columns:1fr; }
+      .grid-3{ grid-template-columns:1fr; }
+      details.lesson summary{ flex-direction:column; }
+      .lesson-meta{ max-width:none; width:100%; }
+    }
+    @media print{
+      body{ background:#ffffff !important; padding:0; }
+      .page{ width:auto; border:0; border-radius:0; box-shadow:none; padding:0; }
+      .page::before, .page::after{ display:none; }
+      .btn{ display:none; }
+      details.lesson{ break-inside:avoid; }
+      details.lesson[open] summary{ border-bottom:1px solid rgba(203,213,225,.95); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- ================= COVER ================= -->
+    <div class="cover">
+      <h1>Полный курс Front-end для детей — 60 занятий</h1>
+      <h2>JavaScript (база + DOM) → jQuery (сценарии) → Bootstrap (UI) → React (компоненты)</h2>
+
+      <div class="tag-row">
+        <span class="tag">60 занятий</span>
+        <span class="tag">занятие ≤ 60 минут</span>
+        <span class="tag">дети / подростки</span>
+        <span class="tag">инклюзивный темп</span>
+        <span class="tag">микрошаги</span>
+        <span class="tag">видимый результат</span>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-card small">
+          <b>Что это за документ:</b><br>
+          Это <b>карта курса</b> — 60 занятий с понятными результатами урока.<br>
+          Дальше по этой карте делаем: <i>план урока → рабочий лист → карточки → шпаргалка</i>.
+        </div>
+        <div class="meta-card small">
+          <b>Как читать компактно:</b><br>
+          Каждый урок — это <b>выпадающий блок</b>.<br>
+          В заголовке: номер, тема, метки, результат.<br>
+          Внутри: навык, мини-практика, критерий «умеет».
+        </div>
+        <div class="meta-card small">
+          <b>Ключевой принцип:</b><br>
+          <b>Пользователь действует → событие → обработчик → меняется интерфейс → сохраняем состояние</b>.
+        </div>
+        <div class="meta-card small">
+          <b>Фиксация результата:</b><br>
+          В конце каждого занятия ребёнок показывает 1–2 вещи:<br>
+          • работает кнопка/форма/список<br>
+          • есть понятная реакция интерфейса
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" type="button" onclick="openAll()">Открыть все уроки</button>
+        <button class="btn" type="button" onclick="closeAll()">Свернуть все уроки</button>
+        <button class="btn" type="button" onclick="toggleModules()">Открыть/свернуть только модули</button>
+      </div>
+
+      <div class="note small">
+        <b>Важно:</b> проекты (сквозные/несквозные) пока не обсуждаем — карта курса построена так, чтобы проекты можно было вставить позже без перестройки логики.
+      </div>
+    </div>
+
+    <!-- ================= COURSE MAP TABLE ================= -->
+    <div class="section-title">Карта модулей и распределение занятий</div>
+    <div class="card small">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%;">Модуль</th>
+            <th style="width:13%;">Занятий</th>
+            <th style="width:35%;">Ключевой навык</th>
+            <th style="width:30%;">Тип результата</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>JS-1</b> База языка</td>
+            <td>14</td>
+            <td>переменные, условия, циклы, функции, массивы, объекты, отладка</td>
+            <td>мини-логика, консольные мини-игры</td>
+          </tr>
+          <tr>
+            <td><b>JS-2</b> DOM и события</td>
+            <td>14</td>
+            <td>DOM, события, таймеры, формы, списки, UX-рефакторинг</td>
+            <td>интерактивные страницы и мини-игры</td>
+          </tr>
+          <tr>
+            <td><b>jQuery</b> сценарии UI</td>
+            <td>8</td>
+            <td>короткие сценарии: вкладки, аккордеон, анимации, формы</td>
+            <td>лендинг с интерактивом</td>
+          </tr>
+          <tr>
+            <td><b>Bootstrap</b> UI-сборка</td>
+            <td>8</td>
+            <td>grid, компоненты, формы, модалки, адаптив, UI-рефакторинг</td>
+            <td>dashboard/каталог/страница приложения</td>
+          </tr>
+          <tr>
+            <td><b>React</b> компоненты</td>
+            <td>14</td>
+            <td>JSX, props, state, списки, формы, эффекты, архитектура</td>
+            <td>мини-приложение из компонентов</td>
+          </tr>
+          <tr>
+            <td><b>Финал</b></td>
+            <td>2</td>
+            <td>упаковка, презентация, защита</td>
+            <td>показ проекта + портфолио</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================= JS-1 ================= -->
+    <div class="section-title">Модуль 1 — JS-1. База JavaScript (14 занятий)</div>
+
+    <details class="lesson module" open>
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title">
+            <span class="num">Модуль JS-1</span>
+            <h3>Что формируем в базе языка</h3>
+          </div>
+          <div class="pill-row">
+            <span class="pill">данные</span><span class="pill">логика</span><span class="pill">функции</span><span class="pill">структуры</span><span class="pill">отладка</span>
+          </div>
+        </div>
+        <div class="lesson-meta">
+          <b>Цель модуля:</b><br>
+          ребёнок понимает «данные → правила → результат».<br>
+          <b>Итог:</b> уверенность перед DOM.
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small">
+            <b>Ключевые опоры:</b>
+            <ul>
+              <li>каждые 7–10 минут — видимый результат (консоль)</li>
+              <li>один навык — один мини-сценарий</li>
+              <li>в конце — «умею» в 1–2 фразах</li>
+            </ul>
+          </div>
+          <div class="box small">
+            <b>Как оцениваем:</b>
+            <ul>
+              <li>код запускается без ошибок</li>
+              <li>правильно выбираются условия</li>
+              <li>функции вызываются и дают ожидаемый результат</li>
+            </ul>
+          </div>
+        </div>
+        <div class="note warn small">
+          <b>Педагогическая фишка:</b> одинаковая структура урока + чек «если видишь X — значит верно» (особенно важно для смешанных групп).
+        </div>
+      </div>
+    </details>
+
+    <!-- 1 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title">
+            <span class="num">Урок 1</span>
+            <h3>JS-1.1 — Как думает JavaScript: переменные и типы</h3>
+          </div>
+          <div class="pill-row"><span class="pill">let/const</span><span class="pill">типы</span><span class="pill">console.log</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «паспорт героя» в консоли<br>
+          <b>Умеет:</b> хранить и выводить данные
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>создать переменные и вывести их</li><li>отличать число от строки</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>имя/возраст/любимая игра</li><li>красивый вывод в 2–3 строки</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 2 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title">
+            <span class="num">Урок 2</span>
+            <h3>JS-1.2 — Операции и математика: «калькулятор очков»</h3>
+          </div>
+          <div class="pill-row"><span class="pill">+</span><span class="pill">-</span><span class="pill">*</span><span class="pill">/</span><span class="pill">Math</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> расчёт очков + бонус<br>
+          <b>Умеет:</b> считать и сохранять
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>приоритет операций</li><li>Math.random/round — знакомство</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>монеты + бонус − штраф</li><li>случайный «сундук»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 3 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 3</span><h3>JS-1.3 — Условия if/else: правила «если-то»</h3></div>
+          <div class="pill-row"><span class="pill">if</span><span class="pill">else</span><span class="pill">===</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> проверка доступа/уровня<br>
+          <b>Умеет:</b> выбирать ветку
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>сравнения &gt; &lt; &gt;= &lt;= ===</li><li>ветвление решений</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>«вход в клуб»</li><li>«доступ к уровню»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 4 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 4</span><h3>JS-1.4 — Булева логика: AND/OR/NOT</h3></div>
+          <div class="pill-row"><span class="pill">&&</span><span class="pill">||</span><span class="pill">!</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «пропуск по правилам»<br>
+          <b>Умеет:</b> комбинировать условия
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>сложные условия</li><li>читаемость правил</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>«билет И возраст»</li><li>«пароль ИЛИ админ»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 5 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 5</span><h3>JS-1.5 — Цикл for: повторения и счётчик</h3></div>
+          <div class="pill-row"><span class="pill">for</span><span class="pill">итерации</span><span class="pill">шаблоны</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «лесенка из символов»<br>
+          <b>Умеет:</b> повторять действия
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>i, условие, шаг</li><li>сколько раз выполнится</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>звёздочки/строки</li><li>подсчёт очков за раунды</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 6 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 6</span><h3>JS-1.6 — Функции: «волшебный пульт»</h3></div>
+          <div class="pill-row"><span class="pill">function</span><span class="pill">params</span><span class="pill">return</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> набор функций действий<br>
+          <b>Умеет:</b> переиспользовать код
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>параметры и возврат</li><li>вызов функции</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>addPoints(x)</li><li>reset()</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 7 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 7</span><h3>JS-1.7 — Массивы: инвентарь (список вещей)</h3></div>
+          <div class="pill-row"><span class="pill">[]</span><span class="pill">index</span><span class="pill">length</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «инвентарь» в консоли<br>
+          <b>Умеет:</b> хранить набор данных
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>индексы и длина</li><li>чтение/замена элемента</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>3 предмета</li><li>замена «сломался/починился»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 8 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 8</span><h3>JS-1.8 — Массивы: push/pop/shift/unshift</h3></div>
+          <div class="pill-row"><span class="pill">push</span><span class="pill">pop</span><span class="pill">queue</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «очередь игроков»<br>
+          <b>Умеет:</b> добавлять/удалять
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>добавление в конец/начало</li><li>удаление с конца/начала</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>записать очередь</li><li>«следующий игрок»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 9 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 9</span><h3>JS-1.9 — Перебор массивов: for и for...of</h3></div>
+          <div class="pill-row"><span class="pill">for</span><span class="pill">for..of</span><span class="pill">sum</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «статистика оценок»<br>
+          <b>Умеет:</b> обрабатывать список
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>сумма/среднее</li><li>поиск максимума</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>оценки/очки</li><li>лучший результат</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 10 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 10</span><h3>JS-1.10 — Объекты: персонаж с характеристиками</h3></div>
+          <div class="pill-row"><span class="pill">{}</span><span class="pill">properties</span><span class="pill">update</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> объект player + улучшения<br>
+          <b>Умеет:</b> структурировать данные
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>свойства объекта</li><li>изменение значений</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>player.hp / player.level</li><li>levelUp()</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 11 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 11</span><h3>JS-1.11 — Ошибки и отладка: как искать проблему</h3></div>
+          <div class="pill-row"><span class="pill">debug</span><span class="pill">console</span><span class="pill">ошибки</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «чек-лист отладки»<br>
+          <b>Умеет:</b> находить и чинить
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>читать ошибку</li><li>локализовать строку</li><li>проверять значения</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>3 сломанных примера</li><li>найти и исправить</li></ul></div>
+        </div>
+        <div class="note small"><b>Фиксация:</b> ребёнок проговаривает: «где ошибка», «почему», «как исправил».</div>
+      </div>
+    </details>
+
+    <!-- 12 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 12</span><h3>JS-1.12 — Вложенные условия и читабельность</h3></div>
+          <div class="pill-row"><span class="pill">nested if</span><span class="pill">readable</span><span class="pill">rules</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «система правил»<br>
+          <b>Умеет:</b> писать понятно
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>вложенность без хаоса</li><li>понятные названия переменных</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>«режимы сложности»</li><li>«уровни доступа»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 13 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 13</span><h3>JS-1.13 — Повторение модуля: мини-квест «Пройди уровень»</h3></div>
+          <div class="pill-row"><span class="pill">repeat</span><span class="pill">logic</span><span class="pill">mini quest</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> квест из 5 проверок<br>
+          <b>Умеет:</b> связать темы
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>использовать условия, циклы, массив</li><li>не теряться</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>5 «миссий»</li><li>за миссию — очки</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 14 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 14</span><h3>JS-1.14 — Контрольная практика: чистая логика без DOM</h3></div>
+          <div class="pill-row"><span class="pill">practice</span><span class="pill">skills check</span><span class="pill">clean code</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> 6 задач + самооценка<br>
+          <b>Умеет:</b> решать самостоятельно
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Что проверяем:</b><ul><li>условия</li><li>цикл</li><li>функция</li><li>массив/объект</li></ul></div>
+          <div class="box small"><b>Формат:</b><ul><li>3 простые + 2 средние + 1 челлендж</li><li>обязательная проверка в консоли</li></ul></div>
+        </div>
+        <div class="note warn small"><b>Важно:</b> это не «экзамен», а «точка опоры» перед DOM.</div>
+      </div>
+    </details>
+
+    <!-- ================= JS-2 ================= -->
+    <div class="section-title">Модуль 2 — JS-2. DOM, события, таймеры, формы, мини-игры (14 занятий)</div>
+
+    <details class="lesson module" open>
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title">
+            <span class="num">Модуль JS-2</span>
+            <h3>Как переносим логику на страницу</h3>
+          </div>
+          <div class="pill-row">
+            <span class="pill">dom</span><span class="pill">events</span><span class="pill">timers</span><span class="pill">forms</span><span class="pill">render</span>
+          </div>
+        </div>
+        <div class="lesson-meta">
+          <b>Цель модуля:</b><br>
+          «действие пользователя → изменение интерфейса».<br>
+          <b>Итог:</b> мини-игры и формы.
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Скелет навыка:</b><ul><li>найти элемент</li><li>повесить событие</li><li>изменить DOM</li><li>сохранить состояние</li></ul></div>
+          <div class="box small"><b>Типовые ошибки:</b><ul><li>скрипт выше HTML</li><li>опечатка селектора</li><li>не тот тип события</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 15 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 15</span><h3>JS-2.1 — DOM: поиск элементов и изменение текста</h3></div>
+          <div class="pill-row"><span class="pill">querySelector</span><span class="pill">innerText</span><span class="pill">id/class</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> 2 кнопки меняют заголовок<br>
+          <b>Умеет:</b> находить элемент
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>селектор + изменение текста</li><li>понимать «что выбрал»</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>«Привет» / «Сброс»</li><li>вывод статуса</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 16 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 16</span><h3>JS-2.2 — Стили и классы: style vs classList</h3></div>
+          <div class="pill-row"><span class="pill">classList</span><span class="pill">toggle</span><span class="pill">theme</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> переключатель темы<br>
+          <b>Умеет:</b> управлять классами
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>add/remove/toggle</li><li>почему классы лучше inline-style</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>кнопка «Тёмная тема»</li><li>индикатор состояния</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 17 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 17</span><h3>JS-2.3 — События: click и addEventListener</h3></div>
+          <div class="pill-row"><span class="pill">click</span><span class="pill">addEventListener</span><span class="pill">handler</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «пульт управления» (3 кнопки)<br>
+          <b>Умеет:</b> писать обработчики
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>разделять «кнопка» и «функция»</li><li>не плодить копипасту</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>+очки</li><li>-очки</li><li>сброс</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 18 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 18</span><h3>JS-2.4 — События ввода: input + мини-валидация</h3></div>
+          <div class="pill-row"><span class="pill">input</span><span class="pill">value</span><span class="pill">message</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> поле имени + сообщение<br>
+          <b>Умеет:</b> читать input
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>event + value</li><li>условие «пусто/не пусто»</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>«Введите имя»</li><li>«Привет, …»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 19 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 19</span><h3>JS-2.5 — Мини-проект: «Светофор» (состояния)</h3></div>
+          <div class="pill-row"><span class="pill">state</span><span class="pill">if/else</span><span class="pill">dom</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> светофор + текст кнопки<br>
+          <b>Умеет:</b> хранить состояние
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>переменная state</li><li>смена классов</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>кнопка «Дальше»</li><li>красный/жёлтый/зелёный</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 20 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 20</span><h3>JS-2.6 — Таймеры: setTimeout / setInterval</h3></div>
+          <div class="pill-row"><span class="pill">setInterval</span><span class="pill">clearInterval</span><span class="pill">time</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> мигающий сигнал + стоп<br>
+          <b>Умеет:</b> управлять временем
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>запуск и остановка</li><li>не плодить интервалы</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>«Старт/Стоп»</li><li>индикатор</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 21 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 21</span><h3>JS-2.7 — Движение объекта по координатам (таймер + left/top)</h3></div>
+          <div class="pill-row"><span class="pill">coords</span><span class="pill">left/top</span><span class="pill">bounds</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «едущий квадрат»<br>
+          <b>Умеет:</b> менять координаты
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>x/y переменные</li><li>границы и разворот</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>движение вправо</li><li>отскок от стены</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 22 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 22</span><h3>JS-2.8 — Клавиатура: keydown/keyup + управление</h3></div>
+          <div class="pill-row"><span class="pill">keydown</span><span class="pill">event.code</span><span class="pill">preventDefault</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> движение стрелками<br>
+          <b>Умеет:</b> обрабатывать клавиши
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>определять клавишу</li><li>изменять координаты</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>вверх/вниз/влево/вправо</li><li>границы поля</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 23 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 23</span><h3>JS-2.9 — Плавное движение при зажатой клавише (флаги)</h3></div>
+          <div class="pill-row"><span class="pill">flags</span><span class="pill">game loop</span><span class="pill">smooth</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «гладкий персонаж»<br>
+          <b>Умеет:</b> хранить состояние ввода
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>isLeft/isRight…</li><li>движение в цикле</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>нажатие = флаг</li><li>отпускание = снять флаг</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 24 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 24</span><h3>JS-2.10 — Рендер списка: массив → DOM (To-Do Light)</h3></div>
+          <div class="pill-row"><span class="pill">render</span><span class="pill">innerHTML</span><span class="pill">loop</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> список задач на странице<br>
+          <b>Умеет:</b> отрисовывать массив
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>функция render()</li><li>обновлять весь список</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>3 задачи в массиве</li><li>кнопка «перерисовать»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 25 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 25</span><h3>JS-2.11 — Формы: submit + preventDefault</h3></div>
+          <div class="pill-row"><span class="pill">form</span><span class="pill">submit</span><span class="pill">preventDefault</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> форма регистрации (минимум)<br>
+          <b>Умеет:</b> обрабатывать отправку
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>считать поля</li><li>показать сообщение</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>имя + возраст</li><li>валидация «не пусто»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 26 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 26</span><h3>JS-2.12 — Мини-игра: «Собери звёзды» (счёт + рестарт)</h3></div>
+          <div class="pill-row"><span class="pill">movement</span><span class="pill">collision</span><span class="pill">score</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> игра + счёт + рестарт<br>
+          <b>Умеет:</b> собрать механику
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>позиции объектов</li><li>попадание (простое)</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>рандомная позиция звезды</li><li>кнопка «заново»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 27 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 27</span><h3>JS-2.13 — Архитектура мини-приложения: данные → функции → DOM</h3></div>
+          <div class="pill-row"><span class="pill">structure</span><span class="pill">state</span><span class="pill">render</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «каркас приложения»<br>
+          <b>Умеет:</b> разделять слои
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>state отдельно</li><li>render отдельно</li><li>handlers отдельно</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>перенести To-Do в структуру</li><li>одна точка обновления</li></ul></div>
+        </div>
+        <div class="note small"><b>Переход:</b> это мостик к React (где React делает render сам).</div>
+      </div>
+    </details>
+
+    <!-- 28 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 28</span><h3>JS-2.14 — Рефакторинг и UX: делаем удобнее пользователю</h3></div>
+          <div class="pill-row"><span class="pill">ux</span><span class="pill">refactor</span><span class="pill">edge cases</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> улучшенная версия мини-приложения<br>
+          <b>Умеет:</b> улучшать качество
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>обработка пустого ввода</li><li>понятные сообщения</li><li>сброс формы</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>подсказки</li><li>блокировка кнопки при ошибке</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ================= jQUERY ================= -->
+    <div class="section-title">Модуль 3 — jQuery. Пользовательские сценарии (8 занятий)</div>
+
+    <details class="lesson module" open>
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Модуль jQuery</span><h3>Смысл: “то же, что JS, но короче”</h3></div>
+          <div class="pill-row"><span class="pill">selectors</span><span class="pill">events</span><span class="pill">animations</span><span class="pill">ui scripts</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Правило модуля:</b><br>
+          каждый сценарий: <b>JS-версия → jQ-версия</b>.<br>
+          <b>Итог:</b> интерактивный лендинг.
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="note small">
+          <b>Педагогическая цель:</b> ребёнок видит, что библиотека — это “ускоритель”, а не “магия”.
+        </div>
+      </div>
+    </details>
+
+    <!-- 29 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 29</span><h3>jQ-1 — Подключение и селекторы: $(), #id, .class</h3></div>
+          <div class="pill-row"><span class="pill">$()</span><span class="pill">selectors</span><span class="pill">ready</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> 3 элемента найдены и изменены<br>
+          <b>Умеет:</b> выбирать элементы
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>$("#id") $(".class")</li><li>text() vs html()</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>поменять текст заголовка</li><li>подсветить блок</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 30 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 30</span><h3>jQ-2 — События: .click() и .on()</h3></div>
+          <div class="pill-row"><span class="pill">click</span><span class="pill">on</span><span class="pill">this</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> «панель кнопок» на jQuery<br>
+          <b>Умеет:</b> реагировать на клики
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>$(this)</li><li>несколько кнопок одним обработчиком</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>кнопки действий</li><li>активная кнопка</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 31 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 31</span><h3>jQ-3 — Текст/HTML/значения: .text(), .html(), .val()</h3></div>
+          <div class="pill-row"><span class="pill">text</span><span class="pill">html</span><span class="pill">val</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> форма + вывод результата<br>
+          <b>Умеет:</b> читать и показывать данные
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>ввод → обработка → вывод</li><li>проверка пустого значения</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>поле «ник»</li><li>сообщение «готово»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 32 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 32</span><h3>jQ-4 — Классы и стили: .css(), .addClass(), .toggleClass()</h3></div>
+          <div class="pill-row"><span class="pill">css</span><span class="pill">toggleClass</span><span class="pill">state</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> кнопка-режим (active)<br>
+          <b>Умеет:</b> управлять классами
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>включить/выключить состояние</li><li>видимая обратная связь</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>переключатель темы</li><li>индикатор режима</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 33 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 33</span><h3>jQ-5 — Анимации 1: show/hide, fadeIn/fadeOut</h3></div>
+          <div class="pill-row"><span class="pill">fade</span><span class="pill">show/hide</span><span class="pill">tooltip</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> подсказки/уведомления<br>
+          <b>Умеет:</b> оживлять интерфейс
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>показ/скрытие блока</li><li>плавность (duration)</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>подсказка по кнопке</li><li>уведомление «сохранено»</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 34 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 34</span><h3>jQ-6 — Анимации 2: slideUp/slideDown + аккордеон</h3></div>
+          <div class="pill-row"><span class="pill">slide</span><span class="pill">accordion</span><span class="pill">faq</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> FAQ-аккордеон<br>
+          <b>Умеет:</b> делать “сворачиваемые блоки”
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>открыть один блок</li><li>закрыть остальные</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>3 вопроса/ответа</li><li>активное состояние</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 35 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 35</span><h3>jQ-7 — Вкладки: tabs + активная кнопка</h3></div>
+          <div class="pill-row"><span class="pill">tabs</span><span class="pill">active</span><span class="pill">data-*</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> вкладки без перезагрузки<br>
+          <b>Умеет:</b> переключать контент
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>data-tab</li><li>показ/скрытие секций</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>О нас / Проекты / Контакты</li><li>индикатор активной вкладки</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 36 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 36</span><h3>jQ-8 — Итог: интерактивный лендинг (4 сценария)</h3></div>
+          <div class="pill-row"><span class="pill">landing</span><span class="pill">ui scripts</span><span class="pill">validation</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> лендинг с интерактивом<br>
+          <b>Умеет:</b> собирать сценарии
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Обязательно:</b><ul><li>вкладки или секции</li><li>аккордеон</li><li>форма с проверкой</li><li>fade/slide анимация</li></ul></div>
+          <div class="box small"><b>Критерий «готово»:</b><ul><li>нет “битых” кнопок</li><li>пользователь понимает, что происходит</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ================= BOOTSTRAP ================= -->
+    <div class="section-title">Модуль 4 — Bootstrap. Быстрая сборка интерфейсов (8 занятий)</div>
+
+    <details class="lesson module" open>
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Модуль Bootstrap</span><h3>UI как конструктор: сетка + компоненты</h3></div>
+          <div class="pill-row"><span class="pill">grid</span><span class="pill">components</span><span class="pill">forms</span><span class="pill">adaptive</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Цель:</b><br>
+          проекты выглядят “по-настоящему”.<br>
+          <b>Фокус:</b> структура и аккуратность.
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="note small">
+          <b>Смысл для детей:</b> «я собираю интерфейс из готовых блоков, как из LEGO».
+        </div>
+      </div>
+    </details>
+
+    <!-- 37 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 37</span><h3>BS-1 — Подключение Bootstrap + контейнеры + grid</h3></div>
+          <div class="pill-row"><span class="pill">container</span><span class="pill">row/col</span><span class="pill">responsive</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> 2 колонки + мобильная версия<br>
+          <b>Умеет:</b> собирать сетку
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>container → row → col</li><li>col-12 / col-md-6</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>левая колонка: меню</li><li>правая: контент</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 38 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 38</span><h3>BS-2 — Карточки, кнопки, бейджи: дизайн без CSS</h3></div>
+          <div class="pill-row"><span class="pill">card</span><span class="pill">btn</span><span class="pill">badge</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> каталог карточек<br>
+          <b>Умеет:</b> оформлять контент
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>card layout</li><li>кнопки и статусы</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>3 карточки “товар/проект”</li><li>бейдж “новинка”</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 39 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 39</span><h3>BS-3 — Навигация: navbar, ссылки, меню</h3></div>
+          <div class="pill-row"><span class="pill">navbar</span><span class="pill">nav</span><span class="pill">links</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> шапка сайта + меню<br>
+          <b>Умеет:</b> делать навигацию
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>navbar-expand</li><li>активная ссылка</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>3 пункта меню</li><li>адаптив (бургер — демо)</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 40 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 40</span><h3>BS-4 — Формы: form-control + визуальная валидация</h3></div>
+          <div class="pill-row"><span class="pill">forms</span><span class="pill">feedback</span><span class="pill">ui</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> красивая форма + подсказки<br>
+          <b>Умеет:</b> делать “как в сервисах”
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>input-group</li><li>valid/invalid feedback</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>форма “добавить запись”</li><li>подсказка ошибки</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 41 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 41</span><h3>BS-5 — Компоненты: modal, alert, toast (демо)</h3></div>
+          <div class="pill-row"><span class="pill">modal</span><span class="pill">alert</span><span class="pill">toast</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> модальное окно “правила”<br>
+          <b>Умеет:</b> подключать компоненты
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>data-bs-toggle</li><li>структура модалки</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>кнопка “Открыть правила”</li><li>alert “сохранено”</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 42 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 42</span><h3>BS-6 — Итог: страница-«мини-приложение» (dashboard)</h3></div>
+          <div class="pill-row"><span class="pill">layout</span><span class="pill">cards</span><span class="pill">forms</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> dashboard-шаблон<br>
+          <b>Умеет:</b> собирать UI-страницу
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Что должно быть:</b><ul><li>шапка + меню</li><li>2–3 карточки разделов</li><li>форма добавления</li><li>место под список</li></ul></div>
+          <div class="box small"><b>Критерий:</b><ul><li>аккуратно</li><li>единообразно</li><li>адаптивно</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 43 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 43</span><h3>BS-7 — Адаптив на практике: mobile-first и “складывание” блоков</h3></div>
+          <div class="pill-row"><span class="pill">mobile-first</span><span class="pill">breakpoints</span><span class="pill">layout</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> UI одинаково хорош на телефоне<br>
+          <b>Умеет:</b> мыслить адаптивом
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>col-12 → col-md-…</li><li>перестановка блоков</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>2 сценария: desktop/mobile</li><li>проверка ширины</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 44 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 44</span><h3>BS-8 — UI-рефакторинг: делаем «профессиональный вид»</h3></div>
+          <div class="pill-row"><span class="pill">refactor ui</span><span class="pill">consistency</span><span class="pill">polish</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> улучшенный dashboard-шаблон<br>
+          <b>Умеет:</b> доводить до качества
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>единые отступы</li><li>единые заголовки</li><li>понятная иерархия</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>пройтись по чек-листу UI</li><li>исправить 10 мелких проблем</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ================= REACT ================= -->
+    <div class="section-title">Модуль 5 — React. Компоненты и состояние (14 занятий)</div>
+
+    <details class="lesson module" open>
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Модуль React</span><h3>React детям: «компоненты как LEGO»</h3></div>
+          <div class="pill-row"><span class="pill">components</span><span class="pill">props</span><span class="pill">state</span><span class="pill">lists</span><span class="pill">forms</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Главное отличие:</b><br>
+          в React мы не “правим DOM руками” — React обновляет сам.<br>
+          <b>Итог:</b> мини-приложение.
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="note small">
+          <b>Методика:</b> каждый урок заканчивается «компонентом, который можно показать» (карточка/список/форма).
+        </div>
+      </div>
+    </details>
+
+    <!-- 45 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 45</span><h3>R-1 — Вводный: компонент и JSX</h3></div>
+          <div class="pill-row"><span class="pill">jsx</span><span class="pill">component</span><span class="pill">render</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> компонент HelloCard<br>
+          <b>Умеет:</b> “рисовать” UI функцией
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>return JSX</li><li>классы/атрибуты</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>карточка “Обо мне”</li><li>2–3 поля текста</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 46 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 46</span><h3>R-2 — Props: передаём данные в компонент</h3></div>
+          <div class="pill-row"><span class="pill">props</span><span class="pill">data</span><span class="pill">reuse</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> карточка по props<br>
+          <b>Умеет:</b> переиспользовать компонент
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>props.name</li><li>один шаблон — разные данные</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>3 карточки “героев”</li><li>разные значения</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 47 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 47</span><h3>R-3 — useState: состояние и кнопка “+1”</h3></div>
+          <div class="pill-row"><span class="pill">useState</span><span class="pill">state</span><span class="pill">counter</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> счётчик<br>
+          <b>Умеет:</b> менять состояние
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>const [x,setX]</li><li>обновление по клику</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>+1 / -1 / reset</li><li>порог “уровень”</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 48 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 48</span><h3>R-4 — События: onClick, onChange</h3></div>
+          <div class="pill-row"><span class="pill">handlers</span><span class="pill">input</span><span class="pill">events</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> форма ввода имени<br>
+          <b>Умеет:</b> связывать ввод и UI
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>controlled input</li><li>показ значения на экране</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>поле + приветствие</li><li>валидация “не пусто”</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 49 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 49</span><h3>R-5 — Списки: map() и key</h3></div>
+          <div class="pill-row"><span class="pill">map</span><span class="pill">key</span><span class="pill">list</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> список карточек<br>
+          <b>Умеет:</b> рисовать массив данных
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>items.map()</li><li>key — зачем нужен</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>3 карточки</li><li>данные в массиве объектов</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 50 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 50</span><h3>R-6 — To-Do: добавление задачи</h3></div>
+          <div class="pill-row"><span class="pill">state array</span><span class="pill">add</span><span class="pill">form</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> добавляем задачи<br>
+          <b>Умеет:</b> обновлять массив в state
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>spread [...items, newItem]</li><li>очистка инпута</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>кнопка “Добавить”</li><li>ошибка “пусто”</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 51 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 51</span><h3>R-7 — To-Do: удаление и “выполнено”</h3></div>
+          <div class="pill-row"><span class="pill">remove</span><span class="pill">toggle</span><span class="pill">immutable</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> полноценный To-Do<br>
+          <b>Умеет:</b> менять элементы списка
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>filter для удаления</li><li>map для toggle</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>кнопка “удалить”</li><li>галочка “готово”</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 52 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 52</span><h3>R-8 — Композиция: делим To-Do на компоненты</h3></div>
+          <div class="pill-row"><span class="pill">components</span><span class="pill">props</span><span class="pill">structure</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> TaskItem / TaskList<br>
+          <b>Умеет:</b> собирать проект из частей
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>передача обработчиков через props</li><li>чистая структура</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>вынести компонент</li><li>убрать дублирование</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 53 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 53</span><h3>R-9 — Фильтры: “все / активные / выполненные”</h3></div>
+          <div class="pill-row"><span class="pill">filter</span><span class="pill">derived state</span><span class="pill">ui</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> фильтрация задач<br>
+          <b>Умеет:</b> показывать часть данных
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>activeFilter</li><li>computed list</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>3 кнопки фильтра</li><li>активная подсветка</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 54 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 54</span><h3>R-10 — Сохранение: localStorage (простая версия)</h3></div>
+          <div class="pill-row"><span class="pill">localStorage</span><span class="pill">persist</span><span class="pill">effect</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> задачи не пропадают<br>
+          <b>Умеет:</b> сохранять состояние
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>прочитать при старте</li><li>сохранить при изменении</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>перезагрузить страницу</li><li>убедиться, что данные есть</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 55 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 55</span><h3>R-11 — Витрина/каталог: карточки + поиск</h3></div>
+          <div class="pill-row"><span class="pill">search</span><span class="pill">input</span><span class="pill">map</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> поиск по каталогу<br>
+          <b>Умеет:</b> фильтровать по строке
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>query state</li><li>filter includes()</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>каталог “игры/книги”</li><li>поиск по названию</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 56 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 56</span><h3>R-12 — Мини-приложение: сборка “как продукт”</h3></div>
+          <div class="pill-row"><span class="pill">app</span><span class="pill">ui</span><span class="pill">state</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> прототип приложения<br>
+          <b>Умеет:</b> объединять части
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>один App + несколько компонентов</li><li>единый стиль</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>шапка</li><li>панель действий</li><li>контент</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 57 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 57</span><h3>R-13 — Архитектура React: App → страницы/секции → компоненты</h3></div>
+          <div class="pill-row"><span class="pill">architecture</span><span class="pill">folders</span><span class="pill">clean</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> понятная структура проекта<br>
+          <b>Умеет:</b> организовывать код
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>components/</li><li>data/</li><li>styles/</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>перенести компоненты по папкам</li><li>дать понятные названия</li></ul></div>
+        </div>
+        <div class="note small"><b>Смысл урока:</b> “код — это тоже порядок, как в комнате”.</div>
+      </div>
+    </details>
+
+    <!-- 58 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 58</span><h3>R-14 — Рефакторинг React + подготовка к показу</h3></div>
+          <div class="pill-row"><span class="pill">refactor</span><span class="pill">ux</span><span class="pill">ready to demo</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> стабильная демо-версия<br>
+          <b>Умеет:</b> доводить до “не стыдно”
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Ключевой навык:</b><ul><li>убрать дубли</li><li>сообщения ошибок</li><li>понятные тексты</li></ul></div>
+          <div class="box small"><b>Мини-практика:</b><ul><li>чек-лист из 12 пунктов</li><li>исправить 6–8 пунктов</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ================= FINAL ================= -->
+    <div class="section-title">Модуль 6 — Финал (2 занятия)</div>
+
+    <!-- 59 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 59</span><h3>Финал-1 — Упаковка результата: “как пользоваться” + мини-презентация</h3></div>
+          <div class="pill-row"><span class="pill">presentation</span><span class="pill">demo</span><span class="pill">instructions</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> 5–8 слайдов структуры<br>
+          <b>Умеет:</b> объяснить свой продукт
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Готовим:</b><ul><li>что делает проект</li><li>как пользоваться</li><li>главные кнопки/сценарии</li></ul></div>
+          <div class="box small"><b>Критерий:</b><ul><li>человек со стороны понимает</li><li>ошибки обработаны</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 60 -->
+    <details class="lesson">
+      <summary>
+        <div class="lesson-left">
+          <div class="lesson-title"><span class="num">Урок 60</span><h3>Финал-2 — Защита: показ проекта + рефлексия “что теперь умею”</h3></div>
+          <div class="pill-row"><span class="pill">defense</span><span class="pill">feedback</span><span class="pill">portfolio</span></div>
+        </div>
+        <div class="lesson-meta">
+          <b>Результат:</b> публичная демонстрация<br>
+          <b>Умеет:</b> презентовать уверенно
+        </div>
+      </summary>
+      <div class="lesson-body">
+        <div class="kpi">
+          <div class="box small"><b>Формат:</b><ul><li>2–3 минуты на ученика</li><li>показ сценариев</li><li>1 вопрос аудитории</li></ul></div>
+          <div class="box small"><b>Рефлексия:</b><ul><li>3 навыка “я умею”</li><li>1 цель “хочу дальше”</li></ul></div>
+        </div>
+        <div class="note small"><b>Важно:</b> у ребёнка остаётся ощущение “я сделал настоящее”.</div>
+      </div>
+    </details>
+
+    <div class="section-title">Дальше по плану</div>
+    <div class="card small">
+      <div class="sub-title">Следующий шаг (после утверждения карты)</div>
+      <ol style="margin-left:18px; margin-top:8px;">
+        <li>Переходим к уроку 1 и делаем: <b>план урока (HTML 500–600 строк)</b>.</li>
+        <li>Потом: <b>рабочий лист (HTML 500–700 строк)</b>.</li>
+        <li>Потом: <b>карточки заданий (HTML 700–800 строк)</b> и <b>шпаргалка (HTML 500–600 строк)</b>.</li>
+        <li>Проекты обсуждаем, когда карта курса уже превращается в полноценный воркбук.</li>
+      </ol>
+      <div class="hr"></div>
+      <div class="note warn small">
+        <b>Техническая ремарка:</b> выпадающие блоки сделаны нативно через &lt;details&gt; — это печатается и переносится в InDesign/презентации без зависимости от библиотек.
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function openAll(){
+      document.querySelectorAll('details.lesson').forEach(d => d.open = true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function closeAll(){
+      document.querySelectorAll('details.lesson').forEach(d => d.open = false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function toggleModules(){
+      const modules = document.querySelectorAll('details.lesson.module');
+      const anyClosed = Array.from(modules).some(d => !d.open);
+      modules.forEach(d => d.open = anyClosed);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
